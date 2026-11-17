@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck e unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: carteira
+          POSTGRES_PASSWORD: carteira
+          POSTGRES_DB: carteira_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U carteira"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      E2E: "true"
+      QUOTES_PROVIDER: fake
+      E2E_DATABASE_URL: postgres://carteira:carteira@localhost:5433/carteira_test
+      # O build do Next também lê DATABASE_URL.
+      DATABASE_URL: postgres://carteira:carteira@localhost:5433/carteira_test
+      AUTH_SECRET: e2e-secret-nao-usar-em-producao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Migrações + seed (scripts do projeto)
+        run: npm run db:migrate && npm run db:seed
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

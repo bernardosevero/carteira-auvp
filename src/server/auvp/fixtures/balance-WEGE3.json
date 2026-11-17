@@ -1,0 +1,58 @@
+{
+  "WEGE3": {
+    "2021": {
+      "roe": "26.36",
+      "divida_liquida_ebitda": "-0.31",
+      "valor_mercado": "138427547574.04",
+      "cagr_receita_5_anos": "20.26",
+      "cagr_lucro_liquido_5_anos": "26.53",
+      "p_vp": "10.17",
+      "dividend_yield": "1.42"
+    },
+    "2022": {
+      "roe": "28.37",
+      "divida_liquida_ebitda": "-0.27",
+      "valor_mercado": "161638716102.98",
+      "cagr_receita_5_anos": "25.71",
+      "cagr_lucro_liquido_5_anos": "30.22",
+      "p_vp": "10.9",
+      "dividend_yield": "1.46"
+    },
+    "2023": {
+      "roe": "33.05",
+      "divida_liquida_ebitda": "-0.6",
+      "valor_mercado": "154923007306.18",
+      "cagr_receita_5_anos": "22.11",
+      "cagr_lucro_liquido_5_anos": "34.28",
+      "p_vp": "8.93",
+      "dividend_yield": "1.79"
+    },
+    "2024": {
+      "roe": "27.21",
+      "divida_liquida_ebitda": "-0.52",
+      "valor_mercado": "221492470754.46",
+      "cagr_receita_5_anos": "23.27",
+      "cagr_lucro_liquido_5_anos": "31.09",
+      "p_vp": "9.98",
+      "dividend_yield": "1.51"
+    },
+    "2025": {
+      "roe": "36.61",
+      "divida_liquida_ebitda": "-0.3",
+      "valor_mercado": "203611896082.98",
+      "cagr_receita_5_anos": "18.49",
+      "cagr_lucro_liquido_5_anos": "23.11",
+      "p_vp": "11.69",
+      "dividend_yield": "5.06"
+    },
+    "2026": {
+      "roe": "31.41",
+      "divida_liquida_ebitda": "-0.29",
+      "valor_mercado": "202982298383.28",
+      "cagr_receita_5_anos": "11.56",
+      "cagr_lucro_liquido_5_anos": "12.84",
+      "p_vp": "10.17",
+      "dividend_yield": "4.14"
+    }
+  }
+}
