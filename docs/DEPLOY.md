@@ -1,86 +1,87 @@
 # Deploy: Vercel + Neon + GitHub OAuth
 
-Passo a passo para publicar o app (issue #8). Contas e segredos são do dono do projeto; nada disso é feito pelo CI.
+**English** · [Português](DEPLOY.pt-BR.md)
 
-## Como o deploy funciona
+Step by step to publish your own instance. The accounts and secrets are yours; CI does none of this.
 
-- A Vercel roda o script `vercel-build` do `package.json`:
-  `drizzle-kit migrate && next build`.
-  As migrações de `drizzle/` são aplicadas **antes** do build, em todo deploy (produção e preview).
-- Para migrar, o script usa `DATABASE_URL_UNPOOLED` (conexão direta do Neon, criada pela integração) quando existe; senão, `DATABASE_URL`.
-- Em execução, o app usa `DATABASE_URL` (conexão com pooling do Neon).
-- O seed **não** roda no deploy. Ele apaga e recria tudo; rode-o à mão uma única vez (ver abaixo).
+## How the deploy works
 
-## 1. Projeto na Vercel
+- Vercel runs the `vercel-build` script from `package.json`: `drizzle-kit migrate && next build`. The migrations in `drizzle/` are applied **before** the build, on every deploy (production and preview).
+- To migrate, the script uses `DATABASE_URL_UNPOOLED` (Neon's direct connection, created by the integration) when it exists, else `DATABASE_URL`.
+- At runtime the app uses `DATABASE_URL` (Neon's pooled connection).
+- The seed does **not** run on deploy. It wipes and recreates everything; run it by hand once, if you want the demo portfolio (see below).
 
-1. Em <https://vercel.com/new>, importe o seu repositório (o fork ou a cópia deste template).
-2. Framework: **Next.js** (detectado). Não mude o build command: a Vercel usa `vercel-build` automaticamente.
-3. Ainda não faça o deploy (ou deixe falhar): faltam o banco e as variáveis.
+## 1. Vercel project
 
-## 2. Banco no Neon (pela integração da Vercel)
+1. At <https://vercel.com/new>, import your repository (your fork of this template).
+2. Framework: **Next.js** (detected). Keep the default build command: Vercel picks up `vercel-build` on its own.
+3. Don't deploy yet (or let it fail): the database and the variables are missing.
 
-1. No projeto da Vercel: **Storage → Create Database → Neon** (ou **Integrations → Neon**).
-2. Ligue o banco aos ambientes **Production** e **Preview**. A integração cria `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e outras `PG*`.
-3. No console do Neon, crie um branch `dev` a partir do `main` para desenvolvimento local e use a connection string dele no seu `.env` (com `?sslmode=require`).
+## 2. Neon database (through the Vercel integration)
 
-## 3. OAuth App do GitHub
+1. In the Vercel project: **Storage → Create Database → Neon** (or **Integrations → Neon**).
+2. Connect the database to the **Production** and **Preview** environments. The integration creates `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and other `PG*` variables.
+3. In the Neon console, create a `dev` branch from `main` for local development and use its connection string in your `.env` (with `?sslmode=require`).
+
+## 3. GitHub OAuth App
 
 1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
-2. Preencha:
+2. Fill in:
    - Application name: `Carteira`
-   - Homepage URL: `https://<seu-domínio>.vercel.app`
-   - Redirect URIs (botão **Add redirect URI**; sem _wildcard matching_):
-     - `https://<seu-domínio>.vercel.app/api/auth/callback/github`
-     - `http://localhost:3000/api/auth/callback/github` (desenvolvimento local)
-3. Guarde o _Client ID_ e gere um _Client secret_ (ele só aparece uma vez).
+   - Homepage URL: `https://<your-domain>.vercel.app`
+   - Redirect URIs (**Add redirect URI**; no wildcard matching):
+     - `https://<your-domain>.vercel.app/api/auth/callback/github`
+     - `http://localhost:3000/api/auth/callback/github` (local development)
+3. Keep the _Client ID_ and generate a _Client secret_ (it is shown only once).
 
-O mesmo app serve para produção e localhost: um OAuth App aceita até 10 redirect URIs.
+The same app serves production and localhost: an OAuth App accepts up to 10 redirect URIs.
 
-> Previews da Vercel têm URLs diferentes a cada deploy e não estão entre as redirect URIs; o login com GitHub só funciona no domínio de produção (e no localhost).
+> Vercel previews get a different URL on every deploy and are not among the redirect URIs, so GitHub sign-in works only on the production domain (and on localhost).
 
-## 4. Variáveis de ambiente na Vercel
+## 4. Environment variables on Vercel
 
-Em **Settings → Environment Variables** (Production; Preview se quiser usar previews):
+In **Settings → Environment Variables** (Production; Preview too if you want to use previews):
 
-| Variável             | Valor                                                                |
-| -------------------- | -------------------------------------------------------------------- |
-| `AUTH_SECRET`        | gere com `npx auth secret` (um valor por ambiente)                   |
-| `AUTH_GITHUB_ID`     | Client ID do passo 3                                                 |
-| `AUTH_GITHUB_SECRET` | Client secret do passo 3                                             |
-| `ALLOWED_EMAILS`     | e-mail(s) principal(is) da(s) conta(s) GitHub, separados por vírgula |
-| `BRAPI_TOKEN`        | token da [brapi](https://brapi.dev/dashboard)                        |
+| Variable             | Value                                                       |
+| -------------------- | ----------------------------------------------------------- |
+| `AUTH_SECRET`        | generate with `npx auth secret` (one value per environment) |
+| `AUTH_GITHUB_ID`     | Client ID from step 3                                       |
+| `AUTH_GITHUB_SECRET` | Client secret from step 3                                   |
+| `ALLOWED_EMAILS`     | primary e-mail(s) of the GitHub account(s), comma separated |
+| `BRAPI_TOKEN`        | token from [brapi](https://brapi.dev/dashboard)             |
+| `AUVP_SECRET_KEY`    | only if you connect AUVP: see [auvp.md](auvp.md#setup)      |
 
-**Não** defina `E2E` nem `QUOTES_PROVIDER` em produção: `E2E=true` liga o login de teste sem senha, e `QUOTES_PROVIDER=fake` troca as cotações reais por preços fixos.
+Do **not** set `E2E` or `QUOTES_PROVIDER` in production: `E2E=true` turns on the password-less test login, and `QUOTES_PROVIDER=fake` replaces real quotes with fixed prices.
 
-`DATABASE_URL`/`DATABASE_URL_UNPOOLED` já vêm da integração do Neon.
+`DATABASE_URL` and `DATABASE_URL_UNPOOLED` come from the Neon integration.
 
-## 5. Primeiro deploy
+## 5. First deploy
 
-1. **Deployments → Redeploy** (ou faça push na `main`).
-2. No log do build, confira `migrations applied successfully` antes do `next build`.
+1. **Deployments → Redeploy** (or push to `main`).
+2. In the build log, look for `migrations applied successfully` before `next build`.
 
-## 6. Seed em produção (uma única vez)
+## 6. Demo data in production (optional, once)
 
-O seed carrega a carteira de demonstração (7 classes, 17 perguntas, 34 ativos, 6 respostas). **Ele apaga todas as tabelas antes de inserir** — rode só no banco vazio, logo após o primeiro deploy.
+The seed loads the demo portfolio (7 classes, 17 example questions, 34 assets, 6 answers, 1 tag limit). **It deletes every table before inserting**: run it only on an empty database, right after the first deploy, and only if you want to start from the demo instead of an empty app.
 
-Na sua máquina, com a connection string **direta** (`DATABASE_URL_UNPOOLED`) de produção copiada do painel da Vercel ou do Neon:
+On your computer, with the production **direct** connection string (`DATABASE_URL_UNPOOLED`) copied from Vercel or Neon:
 
 ```bash
 DATABASE_URL='postgres://…neon.tech/…?sslmode=require' npm run db:seed
 ```
 
-A saída deve ser `Seed ok: 7 classes, 17 questions, 41 assets, 6 answers`. Depois, entre no app e confira os 41 ativos em `/ativos`.
+The output should be `Seed ok: 7 classes, 17 questions, 34 assets, 6 answers, 1 tag limits`. Then sign in and check the assets at `/ativos`.
 
-## 7. Conferência final (critérios de aceite)
+## 7. Final check
 
-- [ ] Deploy de `main` publica com as migrações aplicadas (log do build).
-- [ ] Login com o e-mail de `ALLOWED_EMAILS` funciona.
-- [ ] Login com outra conta GitHub é recusado ("Este e-mail não tem acesso.").
-- [ ] `/` mostra o patrimônio e "Atualizar cotações" traz preços reais.
+- [ ] A deploy of `main` goes live with the migrations applied (build log).
+- [ ] Signing in with the e-mail in `ALLOWED_EMAILS` works.
+- [ ] Signing in with another GitHub account is refused ("Este e-mail não tem acesso.").
+- [ ] `/` shows the total value, and "Atualizar cotações" brings real prices.
 
-## Problemas comuns
+## Common problems
 
-- **"The redirect_uri is not associated with this application" no GitHub**: a redirect URI do passo 3 precisa ser idêntica ao domínio (com `https`, terminando em `/api/auth/callback/github`).
-- **"Este e-mail não tem acesso." com a conta certa**: `ALLOWED_EMAILS` precisa ter o e-mail **principal** da conta GitHub (Settings → Emails).
-- **Build falha em `drizzle-kit migrate`**: confira se o banco do Neon está ligado ao ambiente do deploy (Production/Preview) e se `DATABASE_URL` existe nele.
-- **Cotações da B3 com erro**: confira o `BRAPI_TOKEN`; sem ele (ou com limite estourado, HTTP 429) o app tenta o Yahoo Finance e, se tudo falhar, mantém o último preço.
+- **"The redirect_uri is not associated with this application" on GitHub**: the redirect URI from step 3 must match the domain exactly (with `https`, ending in `/api/auth/callback/github`).
+- **"Este e-mail não tem acesso." with the right account**: `ALLOWED_EMAILS` must have the **primary** e-mail of the GitHub account (Settings → Emails).
+- **Build fails on `drizzle-kit migrate`**: check that the Neon database is connected to the deploy's environment (Production/Preview) and that `DATABASE_URL` exists there.
+- **B3 quotes fail**: check `BRAPI_TOKEN`. Without it (or over its limit, HTTP 429) the app tries Yahoo Finance, and if everything fails it keeps the last price.

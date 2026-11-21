@@ -52,7 +52,7 @@ export function AppNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] text-muted-foreground transition-colors md:flex-row md:gap-2 md:px-3 md:py-3 md:text-sm",
+                  "flex flex-col items-center gap-1 px-1 py-2 text-[11px] text-muted-foreground transition-colors md:flex-row md:gap-2 md:px-3 md:py-3 md:text-sm",
                   active ? "font-medium text-foreground" : "hover:text-foreground",
                 )}
               >

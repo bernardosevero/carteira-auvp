@@ -1,0 +1,45 @@
+name: Feature
+description: Something new the app should do.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Never** paste AUVP sessions, tokens, `.env` values or your real portfolio values. English or Portuguese, both are fine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you're trying to do and why it's hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it could work. Screens, rules, examples with numbers.
+    validations:
+      required: true
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: Who is it for?
+      description: Upstream changes must help other AUVP clients too (see CONTRIBUTING.md, "Upstream or fork?").
+      options:
+        - Most people running an instance
+        - Only my portfolio (probably belongs in my fork)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Paths this may touch
+      description: The files or folders the change may create or edit. Contract files (`src/db/schema.ts`, `src/domain/types.ts`, `package.json`…) need to be listed explicitly.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each one becomes a test (unit or e2e) or an explicit check.
+      placeholder: "- [ ] …"

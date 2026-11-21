@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue or leaked secret
+    url: https://github.com/bernardosevero/carteira-auvp/security/advisories/new
+    about: Report privately. Never post sessions, tokens or .env values in a public issue.

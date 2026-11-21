@@ -1,107 +1,148 @@
-# Carteira — Notas & Aportes
+# carteira-auvp
 
-App pessoal que substitui a planilha "Carteira — Notas & Aportes": alocação por **classe estratégica**, notas por questionário e sugestão de aportes (só compra). Especificação completa na issue #1.
+**English** · [Português](README.pt-BR.md)
 
-Stack: Next.js 16 (App Router) · TypeScript strict · Tailwind 4 + shadcn/ui · Postgres (Neon) + Drizzle · Auth.js (GitHub) · Vitest · Playwright · npm.
+A self-hosted app that balances an investment portfolio you already built: you group your assets into **strategic classes** with a target for each, score the assets with yes/no questionnaires, and type how much you are investing this month. The app tells you what to buy so the portfolio gets closer to the targets, **only buying, never selling**.
 
-## Setup local
+> **Made for Brazilian clients of [AUVP](https://auvp.com.br)**, who already use its class-based portfolio method and scoring questionnaires. The interface is in Brazilian Portuguese only, and amounts are in BRL. This project is **not affiliated with, maintained or endorsed by AUVP**.
 
-Pré-requisitos: Node 24+ e Docker (ou um banco no Neon).
+<p align="center">
+  <img src="docs/images/allocation-light.png" alt="Allocation screen on a phone: total value, classes with current vs target percentage" width="280">
+  <img src="docs/images/contribution-dark.png" alt="Contribution screen on a phone, dark theme: suggested purchases for R$ 1.000" width="280">
+</p>
+
+Each person runs **their own instance**: a fork of this repo, their own Postgres database (Neon) and deploy (Vercel), or just Docker on their computer. Nobody else's data passes through the maintainer.
+
+## What it does
+
+- **Classes, not asset types.** Each asset belongs to exactly one class you define, whatever the market calls it. A fixed-income ETF can count as fixed income, and a bitcoin ETF as crypto. The targets of all classes add up to 100%.
+- **Scores.** Classes in _questionnaire_ mode weigh their assets by a score: one point per "yes", minus one per "no". Classes in _manual_ mode use a weight you type.
+- **Contribution suggestion.** Type an amount and get the purchases: how many shares of each asset, at what price, and the percentage before and after.
+- **Limits by tag** (e.g. at most 20% in one sector), **minimum purchase** per class or asset, and **fixed income** with indexer, rate and maturity.
+- **Quotes** from brapi (B3), Yahoo Finance (US and fallback), CoinGecko (crypto) and AwesomeAPI (USD/BRL), cached for 15 minutes.
+- **AUVP, read only.** After you connect your account, the app can suggest questionnaire answers from AUVP's Analítica data (ROE, CAGR, dividends, P/VP…). It never writes to AUVP. See [docs/auvp.md](docs/auvp.md).
+
+The app does not pick assets and does not recommend anything outside your portfolio: it splits the money among the assets you registered, following the rules you set.
+
+## How the contribution is calculated
+
+The full rules live in [`src/domain/contribution.ts`](src/domain/contribution.ts) and its tests. In short:
+
+1. **Value after** = current portfolio value + the amount.
+2. **Each class** should end at `target × value after`. Assets that can't receive money (they don't accept contributions, or have weight 0) count as already held, so the class can still invest `max(0, class goal − their value)`.
+3. **Each eligible asset** should end at that investable amount × its weight ÷ the sum of eligible weights in the class. Its **deficit** is `max(0, asset goal − current value)`.
+4. The amount is split **in proportion to the deficits**, capped at the deficits themselves, so no asset or class passes its target.
+5. **Rounding**: B3 assets buy whole shares, US assets and crypto buy fractions (6 decimals), and fixed income buys by value. The leftover cash buys one more share, or fraction, of the asset with the largest remaining deficit, again and again, until nothing fits.
+6. **Tag limits** are hard caps: no purchase takes a tag past its share of the portfolio, and what doesn't fit goes to the other assets of the class, or stays as leftover. A purchase below its **minimum** is skipped, and its money goes to the rest of the class first, then to the other classes.
+7. **Blocked** when the amount is ≤ 0, the targets don't add up to 100%, an asset has no class, a questionnaire asset has neither full answers nor an imported score, or an eligible asset has no quote. **Warnings** show a class with a target but nothing eligible, no deficit at all, or assets whose score is unverified.
+
+## Install
+
+You need **Node 24+** and either **Docker** (local Postgres) or a **[Neon](https://neon.tech)** database.
 
 ```bash
+git clone https://github.com/<you>/carteira-auvp.git   # your fork
+cd carteira-auvp
 npm install
-cp .env.example .env          # preencha as variáveis (ver abaixo)
-docker compose up -d --wait   # Postgres em localhost:5433 (pule se usar Neon)
+cp .env.example .env          # fill in the variables below
+docker compose up -d --wait   # Postgres on localhost:5433 (skip if you use Neon)
 npm run db:migrate
-npm run db:seed               # 7 classes, 17 questions, 41 assets, 6 answers, 1 tag limit
+npm run db:seed               # demo portfolio: 7 classes, 17 questions, 34 assets
 npm run dev                   # http://localhost:3000
 ```
 
-Para usar o **Neon**, aponte `DATABASE_URL` para a connection string do projeto (com `?sslmode=require`) e pule o `docker compose`.
+The seed **deletes everything** and loads a made-up demo portfolio, so you can try the app before typing your own. Run it only on an empty database.
 
-### Login com GitHub
+To use **Neon** instead of Docker, set `DATABASE_URL` to your project's connection string (with `?sslmode=require`) and skip `docker compose`.
 
-1. Use o OAuth App de produção (ver `docs/DEPLOY.md`) com uma redirect URI a mais: `http://localhost:3000/api/auth/callback/github`. Um OAuth App aceita até 10 redirect URIs, então o mesmo app serve para os dois ambientes.
-2. Preencha `AUTH_GITHUB_ID` (Client ID), `AUTH_GITHUB_SECRET` (gere um _client secret_) e gere `AUTH_SECRET` com `npx auth secret`.
-3. Só e-mails listados em `ALLOWED_EMAILS` conseguem entrar. Vale o **e-mail principal** da conta GitHub (mesmo se for privado no perfil).
+To publish your instance on **Vercel + Neon** with GitHub login, follow [docs/DEPLOY.md](docs/DEPLOY.md) ([Português](docs/DEPLOY.pt-BR.md)). An installer (`npm create carteira-auvp`) is planned.
 
-## Variáveis de ambiente
+### GitHub login
 
-| Variável                                | Uso                                                                                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | Postgres (Neon em produção; `postgres://carteira:carteira@localhost:5433/carteira` no docker)                                       |
-| `AUTH_SECRET`                           | Segredo do Auth.js (`npx auth secret`)                                                                                              |
-| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | OAuth App do GitHub                                                                                                                 |
-| `ALLOWED_EMAILS`                        | E-mails autorizados, separados por vírgula                                                                                          |
-| `BRAPI_TOKEN`                           | Token da brapi (cotações B3) — só no servidor                                                                                       |
-| `QUOTES_PROVIDER`                       | `live` (padrão) ou `fake` (preços fixos, sem rede; usado nos e2e)                                                                   |
-| `E2E`                                   | `true` habilita o login de teste (credentials). **Nunca** ligar em produção                                                         |
-| `E2E_DATABASE_URL`                      | Opcional: banco dos e2e (padrão `…localhost:5433/carteira_test`)                                                                    |
-| `AUVP_SECRET_KEY`                       | Chave (32 bytes base64) que criptografa as sessões da AUVP. **Igual** na Vercel e no `.env` local. Ver [docs/auvp.md](docs/auvp.md) |
+1. Create a GitHub OAuth App (steps in [docs/DEPLOY.md](docs/DEPLOY.md#3-github-oauth-app)) with the redirect URI `http://localhost:3000/api/auth/callback/github`.
+2. Fill in `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, and generate `AUTH_SECRET` with `npx auth secret`.
+3. Only the e-mails in `ALLOWED_EMAILS` can sign in. Use the **primary** e-mail of the GitHub account, even if it is private on your profile.
 
-## Comandos
+## Environment variables
 
-| Comando                       | O que faz                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                 | Servidor de desenvolvimento                                                                                         |
-| `npm run build` / `npm start` | Build e servidor de produção                                                                                        |
-| `npm run lint`                | ESLint                                                                                                              |
-| `npm run typecheck`           | Gera tipos de rota do Next e roda `tsc --noEmit`                                                                    |
-| `npm test`                    | Testes unitários (Vitest, `src/**/*.test.ts`)                                                                       |
-| `npm run e2e`                 | Playwright (precisa do Postgres do docker rodando)                                                                  |
-| `npm run db:generate`         | Gera migração em `drizzle/` a partir de `src/db/schema.ts`                                                          |
-| `npm run db:migrate`          | Aplica as migrações                                                                                                 |
-| `npm run db:seed`             | Limpa e recria a carteira de demonstração (idempotente)                                                             |
-| `npm run db:studio`           | Drizzle Studio                                                                                                      |
-| `npm run auvp:login`          | Abre o navegador para logar na AUVP e salva as sessões (criptografadas) no banco — ver [docs/auvp.md](docs/auvp.md) |
+| Variable                                | Use                                                                                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | Postgres (Neon in production; `postgres://carteira:carteira@localhost:5433/carteira` with Docker)                                      |
+| `AUTH_SECRET`                           | Auth.js secret (`npx auth secret`)                                                                                                     |
+| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | GitHub OAuth App                                                                                                                       |
+| `ALLOWED_EMAILS`                        | E-mails allowed to sign in, comma separated                                                                                            |
+| `BRAPI_TOKEN`                           | [brapi](https://brapi.dev) token for B3 quotes (server only)                                                                           |
+| `QUOTES_PROVIDER`                       | `live` (default) or `fake` (fixed prices, no network; used by e2e)                                                                     |
+| `E2E`                                   | `true` turns on the password-less test login. **Never** in production                                                                  |
+| `E2E_DATABASE_URL`                      | Optional: e2e database (default `…localhost:5433/carteira_test`)                                                                       |
+| `AUVP_SECRET_KEY`                       | 32-byte base64 key that encrypts your AUVP sessions. **The same** on Vercel and in your local `.env`. See [docs/auvp.md](docs/auvp.md) |
 
-## Testes end-to-end
+## Commands
 
-`npm run e2e` sobe o app na porta 3100 (`next dev` local; `build` + `start` no CI) com `E2E=true`, `QUOTES_PROVIDER=fake` e um banco **separado** (`carteira_test`, criado automaticamente). O `globalSetup` aplica as migrações e roda o seed.
+| Command                           | What it does                                                                                              |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Development server                                                                                        |
+| `npm run build` / `npm start`     | Production build and server                                                                               |
+| `npm run format` / `format:check` | Prettier                                                                                                  |
+| `npm run lint`                    | ESLint, including the layer rules (`src/domain` is pure, pages don't touch the db)                        |
+| `npm run typecheck`               | Next route types + `tsc --noEmit`                                                                         |
+| `npm test` / `test:coverage`      | Vitest unit tests; coverage must stay ≥ 95% in `src/domain`                                               |
+| `npm run e2e`                     | Playwright (needs the Docker Postgres)                                                                    |
+| `npm run e2e:covers`              | Fails if a page in `src/app` has no e2e spec with `// covers: /route`                                     |
+| `npm run db:generate`             | New migration in `drizzle/` from `src/db/schema.ts`                                                       |
+| `npm run db:migrate`              | Applies migrations                                                                                        |
+| `npm run db:seed`                 | Wipes the database and loads the demo portfolio                                                           |
+| `npm run db:studio`               | Drizzle Studio                                                                                            |
+| `npm run auvp:login`              | Opens a browser to sign in to AUVP and stores the (encrypted) sessions — see [docs/auvp.md](docs/auvp.md) |
+| `npx changeset`                   | Describes a change for the changelog ([.changeset/README.md](.changeset/README.md))                       |
 
-Nos specs, importe de `e2e/fixtures.ts`:
+## End-to-end tests
 
-- `page` já vem logada (login de teste com `e2e@carteira.test`);
-- `db` é o banco de teste **re-semeado antes de cada teste** — use para preparar dados;
-- `login(page, email?)` para logar outra página manualmente.
+`npm run e2e` starts the app on port 3100 (`next dev` locally, `build` + `start` in CI) with `E2E=true`, `QUOTES_PROVIDER=fake` and a **separate** database (`carteira_test`, created on demand). The global setup applies the migrations and runs the seed.
 
-Os testes rodam em série (1 worker), num viewport de celular.
+In specs, import from `e2e/fixtures.ts`:
 
-## Arquitetura
+- `page` is already signed in (test login as `e2e@carteira.test`);
+- `db` is the test database, **reseeded before each test**: use it to set up data;
+- `login(page, email?)` signs another page in.
 
-> Mantenha este diagrama atualizado: todo PR que muda camadas, rotas, tabelas ou serviços externos atualiza o bloco abaixo (ver `AGENTS.md`).
+Tests run one at a time, in a phone viewport.
+
+## Architecture
+
+> Keep this diagram true: a PR that adds or removes a layer, route, table or external service updates it (see `AGENTS.md`).
 
 ```mermaid
 flowchart TD
-  user([Celular / navegador])
+  user([Phone / browser])
 
   subgraph next["Next.js 16 — App Router (Vercel)"]
-    proxy["proxy.ts<br/>Auth.js: exige login exceto /login e /api/auth"]
-    pages["src/app/(app)/<br/>páginas: / · /aporte · /ativos · /classes · /questionario"]
-    features["src/features/#lt;área#gt;/<br/>componentes · queries · server actions (zod)"]
-    domain["src/domain/<br/>regras puras: score · allocation · contribution · auvp-answers · fixed-income"]
+    proxy["proxy.ts<br/>Auth.js: sign-in required except /login and /api/auth"]
+    pages["src/app/(app)/<br/>pages: / · /aporte · /ativos · /classes · /questionario · /sobre"]
+    features["src/features/#lt;area#gt;/<br/>components · queries · server actions (zod)"]
+    domain["src/domain/<br/>pure rules: score · allocation · contribution · auvp-answers · fixed-income"]
     portfolio["src/server/portfolio.ts<br/>loadPortfolio()"]
-    quotes["src/server/quotes/<br/>cache de 15 min · getQuotes · refreshQuotes"]
-    auvp["src/server/auvp/<br/>cliente AUVP só leitura · analytics (dados do questionário)<br/>E2E=true: fixtures, sem rede"]
-    auvpApi["src/app/api/auvp/*<br/>status + proxy de leitura"]
+    quotes["src/server/quotes/<br/>15-min cache · getQuotes · refreshQuotes"]
+    auvp["src/server/auvp/<br/>read-only AUVP client · analytics (questionnaire data)<br/>E2E=true: fixtures, no network"]
+    auvpApi["src/app/api/auvp/*<br/>status + read proxy"]
     db[("Postgres — Drizzle<br/>classes · assets · tag_limits · questions · answers · quotes · auvp_credentials")]
   end
 
-  subgraph ext["Serviços externos"]
+  subgraph ext["External services"]
     github["GitHub OAuth"]
     brapi["brapi (B3)"]
-    yahoo["Yahoo Finance (EUA · USD/BRL fallback)"]
-    coingecko["CoinGecko (cripto)"]
+    yahoo["Yahoo Finance (US · USD/BRL fallback)"]
+    coingecko["CoinGecko (crypto)"]
     awesome["AwesomeAPI (USD/BRL)"]
     auvpExt["AUVP: Analítica · Finanças · Comunidade · Carteira"]
   end
 
-  login["npm run auvp:login<br/>(computador do dono, Playwright)"]
+  login["npm run auvp:login<br/>(your computer, Playwright)"]
 
   user --> proxy --> pages --> features
-  proxy -. login .-> github
-  user -. "logos dos ativos (img pública, sem sessão)" .-> auvpExt & coingecko
-  features -- "evaluatePortfolio / calculateContribution (com tag_limits) / suggestAnswers" --> domain
+  proxy -. sign-in .-> github
+  user -. "asset logos (public images, no session)" .-> auvpExt & coingecko
+  features -- "evaluatePortfolio / calculateContribution (with tag_limits) / suggestAnswers" --> domain
   features --> portfolio
   features -- "CRUD (server actions)" --> db
   portfolio --> db
@@ -109,31 +150,37 @@ flowchart TD
   quotes --> db
   quotes --> brapi & yahoo & coingecko & awesome
   auvpApi --> auvp
-  features -- "Sugerir pela AUVP (questionário)" --> auvp
-  auvp -- "sessões criptografadas" --> db
+  features -- "Suggest from AUVP (questionnaire)" --> auvp
+  auvp -- "encrypted sessions" --> db
   auvp --> auvpExt
-  login -- "grava sessões" --> db
+  login -- "stores sessions" --> db
 ```
 
-Fluxo de uma tela: a página (Server Component) chama `queries` da feature → `loadPortfolio()` junta banco + cotações → `src/domain` calcula (sem I/O) → a página renderiza. Escritas passam por server actions que validam com zod, exigem login (`requireUser`) e chamam `revalidatePath`.
+How a screen works: the page (a Server Component) calls the feature's `queries` → `loadPortfolio()` joins the database and the quotes → `src/domain` computes, with no I/O → the page renders. Writes go through server actions that validate with zod, require a signed-in user (`requireUser`) and call `revalidatePath`.
 
-## Estrutura
+## Layout
 
 ```
 src/
-  app/(app)/        rotas autenticadas (layout com navegação)
-  app/login/        tela de login
-  auth.ts, proxy.ts Auth.js + proteção de rotas (proxy = antigo middleware no Next 16)
+  app/(app)/        signed-in routes (layout with navigation); URLs in pt-BR
+  app/login/        sign-in page
+  auth.ts, proxy.ts Auth.js + route protection (proxy is Next 16's middleware)
   components/ui/    shadcn/ui
-  db/               schema, cliente e seed (Drizzle)
-  domain/           regras puras (types, score, allocation, contribution, fixed-income)
-  features/<área>/  actions, queries e componentes de cada tela (nomes em inglês)
-  server/           código só de servidor (auth, cotações, carteira)
+  db/               schema, client and seed (Drizzle)
+  domain/           pure rules (types, score, allocation, contribution, fixed-income, auvp-answers)
+  features/<area>/  actions, queries and components of each screen
+  server/           server-only code (auth, quotes, AUVP, portfolio loader)
 e2e/                Playwright
-drizzle/            migrações
-docs/               deploy (DEPLOY.md) e avaliação da importação da AUVP (auvp-import.md)
+drizzle/            migrations
+docs/               deploy guide and AUVP integration notes
 ```
 
-Arquivos de **contrato** (só mudam pela issue #2): `src/db/schema.ts`, `src/domain/types.ts`, `src/components/ui/**`, `src/app/(app)/layout.tsx`, `src/components/app-nav.tsx`, `package.json`, `e2e/fixtures.ts`.
+Code is in English (identifiers, database, comments, tests). Only what the user sees is in Brazilian Portuguese: screen text, URLs and user data.
 
-Código interno em inglês (identificadores, banco, comentários, testes); só textos de tela, URLs e dados ficam em pt-BR. O mapa de nomes das issues (pt-BR) para o código está no `AGENTS.md`.
+## Contributing
+
+Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([Português](CONTRIBUTING.pt-BR.md)) first, and [SECURITY.md](SECURITY.md) before posting anything that involves AUVP sessions or secrets.
+
+## License
+
+[MIT](LICENSE)
