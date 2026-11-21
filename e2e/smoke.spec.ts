@@ -1,3 +1,4 @@
+// covers: /, /login
 import { expect, test } from "./fixtures";
 import { E2E_EMAIL } from "./env";
 

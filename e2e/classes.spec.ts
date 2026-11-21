@@ -1,3 +1,4 @@
+// covers: /classes
 import { expect, test } from "./fixtures";
 import { classes } from "../src/db/schema";
 

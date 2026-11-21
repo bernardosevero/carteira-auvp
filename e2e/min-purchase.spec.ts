@@ -1,3 +1,4 @@
+// covers: /classes, /aporte, /ativos/[id]
 import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { assets, classes } from "../src/db/schema";

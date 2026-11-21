@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, typecheck e unit
+    name: Format, lint, typecheck, unit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,9 +20,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # Fails below 95% lines or branches in src/domain (vitest.config.mts).
+      - run: npm run test:coverage
+      # Every page in src/app has an e2e spec that says `// covers: /route`.
+      - run: npm run e2e:covers
 
   e2e:
     name: E2E (Playwright)
