@@ -79,7 +79,7 @@ test("rejects an amount ≤ 0", async ({ page }) => {
   );
 });
 
-/** What the purchase list shows, to check it does not move while registering (#24). */
+/** What the purchase list shows, to check it does not move while registering. */
 async function purchaseRows(page: Page) {
   return page
     .getByRole("list", { name: "Compras" })
@@ -165,7 +165,7 @@ test("registers suggested purchases one at a time while the list stays put", asy
 });
 
 test("records US prices in USD and an asset outside the suggestion", async ({ page, db }) => {
-  // VNQ's share of R$ 1.000 would be below the seed minimum purchase (#38).
+  // VNQ's share of R$ 1.000 would be below the seed minimum purchase.
   await db.update(classes).set({ minPurchase: null });
   await page.goto("/aporte?valor=1000");
   const vnq = page.getByRole("list", { name: "Compras" }).getByRole("listitem", { name: "VNQ" });

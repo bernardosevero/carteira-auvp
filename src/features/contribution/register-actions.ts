@@ -12,7 +12,7 @@ export type RegisterResult =
   { ok: true; quantity: number; price: number } | { ok: false; error: string };
 
 /**
- * Records one purchase (#24): quantity + average price, or manualValue. The
+ * Records one purchase: quantity + average price, or manualValue. The
  * revalidation refreshes the rest of the app; /aporte keeps its suggestion
  * frozen on the client, so the remaining rows do not move (see ContributionPlan).
  */

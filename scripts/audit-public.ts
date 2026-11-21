@@ -1,4 +1,4 @@
-// Fails when the repo contains something that must not go public (#42): personal portfolio
+// Fails when the repo contains something that must not go public: personal portfolio
 // positions, the personal deploy's domain, Neon endpoints, e-mails or non-public question texts.
 //
 // The specific strings live in a LOCAL file, outside the repo, so this script never leaks them:

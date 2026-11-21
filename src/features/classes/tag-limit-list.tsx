@@ -67,7 +67,7 @@ function DeleteTagLimitButton({ limit }: { limit: TagLimit }) {
   );
 }
 
-/** "Limites por tag" (#27): caps per sector/exposure/tag value, below the class targets. */
+/** "Limites por tag": caps per sector/exposure/tag value, below the class targets. */
 export function TagLimitList({
   limits,
   values,

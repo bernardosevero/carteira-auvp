@@ -2,7 +2,7 @@ import { AuvpError } from "@/server/auvp/client";
 
 const LOGIN = "Rode `npm run auvp:login` e tente de novo.";
 
-/** pt-BR message for the toast (#26); never includes the session or the upstream body. */
+/** pt-BR message for the toast; never includes the session or the upstream body. */
 export function auvpErrorMessage(error: unknown): string {
   if (!(error instanceof AuvpError)) {
     // parseSecretKey: the server has no AUVP_SECRET_KEY.

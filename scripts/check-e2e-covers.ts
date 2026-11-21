@@ -1,4 +1,4 @@
-// Every screen has an e2e spec (#43). Each spec names the routes it exercises with a comment:
+// Every screen has an e2e spec. Each spec names the routes it exercises with a comment:
 //   // covers: /ativos, /ativos/[id]
 // This script lists the routes from src/app/**/page.tsx and fails when one is named by no spec,
 // or when a spec names a route that no longer exists (a renamed page would otherwise pass).

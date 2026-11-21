@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { AuvpAssetData, AuvpDividendYear, AuvpYear } from "@/domain/auvp-answers";
 import { AuvpError, type AuvpClient } from "./client";
 
-// Analítica data for the questionnaire suggestions (#26). Shapes confirmed against real responses
+// Analítica data for the questionnaire suggestions. Shapes confirmed against real responses
 // captured on 2026-11-03 (src/server/auvp/fixtures/). Read-only: three GETs per asset.
 
 /** `/api/balance` indicators we read; unknown ones come back as "---". */

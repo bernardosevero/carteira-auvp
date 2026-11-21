@@ -9,7 +9,7 @@ const positive = (label: string) =>
     .transform((value) => (typeof value === "string" ? parseDecimal(value) : value))
     .pipe(z.number({ error: `${label} inválido` }).gt(0, `${label} deve ser maior que zero`));
 
-/** One purchase, registered on its own from its row on /aporte (#24). */
+/** One purchase, registered on its own from its row on /aporte. */
 export const registerLineSchema = z.object({
   assetId: z.number().int(),
   quantity: positive("Quantidade"),
@@ -25,7 +25,7 @@ function hasAtMostDecimals(value: number, decimals: number): boolean {
 }
 
 /**
- * Source-specific rule (#24): whole shares on B3, up to 6 decimals on US and
+ * Source-specific rule: whole shares on B3, up to 6 decimals on US and
  * Crypto (the same precision the suggestion uses), cents for Manual (the
  * "quantity" is the value in R$). Returns the error message, if any.
  */

@@ -3,7 +3,7 @@ import type { Page, Request } from "@playwright/test";
 import { E2E_BASE_URL } from "./env";
 import { expect, test } from "./fixtures";
 
-/** Every request the page makes outside the app (logos must not leave localhost in e2e, #25). */
+/** Every request the page makes outside the app (logos must not leave localhost in e2e). */
 function externalRequests(page: Page): string[] {
   const urls: string[] = [];
   page.on("request", (r: Request) => {

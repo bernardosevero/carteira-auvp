@@ -118,7 +118,7 @@ describe("tagLimitStatus", () => {
   });
 });
 
-describe("sector groups (#23)", () => {
+describe("sector groups", () => {
   const stocks = makeClass({
     name: "Ações",
     target: 0.4,

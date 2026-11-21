@@ -19,13 +19,13 @@ export interface TagSummary {
   /** Share of the summarized assets that have the field (e.g. of the stocks with a sector). */
   groupPct: number;
   count: number;
-  /** The assets with this value, largest position first (#23). */
+  /** The assets with this value, largest position first. */
   assets: EvaluatedAsset[];
 }
 
 export type TagField = "sector" | "exposure" | "tag";
 
-/** Side of a sector, from the questionnaire of the asset's class (#23). */
+/** Side of a sector, from the questionnaire of the asset's class. */
 export type SectorSide = Questionnaire | "other";
 
 export type TagGroupKey = `sector_${SectorSide}` | "exposure" | "tag";
@@ -64,7 +64,7 @@ export function summarizeTags(
     .sort((a, b) => b.valueBRL - a.valueBRL);
 }
 
-/** The cap set for a tag value (#27) and whether its current share is above it; null without a limit. */
+/** The cap set for a tag value and whether its current share is above it; null without a limit. */
 export function tagLimitStatus(limits: TagLimit[], field: TagField, tag: TagSummary) {
   const limit = limits.find((l) => l.field === field && l.value === tag.tag);
   return limit ? { maxPct: limit.maxPct, over: tag.pct > limit.maxPct + 1e-9 } : null;
@@ -79,8 +79,8 @@ export interface TagGroup {
 const SECTOR_SIDES: SectorSide[] = ["stocks", "real_estate", "other"];
 
 /**
- * Sector summaries split by side (stocks / FIIs / other, #23), then exposure and free tags,
- * skipping empty groups (#18).
+ * Sector summaries split by side (stocks / FIIs / other), then exposure and free tags,
+ * skipping empty groups.
  */
 export function summarizeTagGroups(evaluation: PortfolioEvaluation): TagGroup[] {
   const groups: TagGroup[] = [

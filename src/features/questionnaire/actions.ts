@@ -53,7 +53,7 @@ export async function saveAnswers(
   return done();
 }
 
-/** Preview of the AUVP suggestions for one asset (#26); nothing is saved. */
+/** Preview of the AUVP suggestions for one asset; nothing is saved. */
 export async function previewAuvpSuggestions(assetId: number): Promise<SuggestionsResult> {
   await requireUser();
   const data = await getAssetQuestionnaire(assetId);

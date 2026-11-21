@@ -273,7 +273,7 @@ describe("calculateContribution — edge cases", () => {
   });
 });
 
-describe("calculateContribution — tag limits (#27)", () => {
+describe("calculateContribution — tag limits", () => {
   // Total R$ 1.000 before the contribution: Ações Internacionais 40% (target 50%),
   // Renda Fixa 60% (target 50%), so the whole R$ 100 goes to Ações Internacionais.
   const intl = makeClass({ name: "Ações Internacionais", target: 0.5 });
@@ -403,7 +403,7 @@ describe("calculateContribution — tag limits (#27)", () => {
   });
 });
 
-describe("calculateContribution — minimum purchase (#38)", () => {
+describe("calculateContribution — minimum purchase", () => {
   /**
    * Class A (target 50%, empty, minimum `min`) with the given assets, priced at R$ 1
    * (fractional), next to a class holding R$ 10.000 — so every A deficit is far

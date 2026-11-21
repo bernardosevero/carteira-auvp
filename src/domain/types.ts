@@ -1,8 +1,5 @@
-// Shared contract (#2): domain types used by every issue.
-// #28 added Indexer (authorized by that issue).
-// Change only through issue #2 — if something is missing, comment on #2.
-// #27 added TagField, TagLimit, Portfolio.tagLimits and the tag-limit warnings.
-// #38 added the minimum-purchase warnings (and minPurchase on AssetClass/Asset via the schema).
+// Shared contract: domain types used by every feature. Change only when an issue lists this
+// file; if something is missing, say so on the issue.
 // Imports schema types only (no database code at runtime).
 import type {
   answerEnum,
@@ -36,7 +33,7 @@ export type Asset = typeof assets.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Answer = typeof answers.$inferSelect;
 export type Quote = typeof quotes.$inferSelect;
-/** Cap on the share of the portfolio per tag value (#27); `maxPct` is a 0–1 fraction. */
+/** Cap on the share of the portfolio per tag value; `maxPct` is a 0–1 fraction. */
 export type TagLimit = typeof tagLimits.$inferSelect;
 
 /** Id of the exchange-rate quote in the `quotes` table. */
@@ -69,15 +66,15 @@ export interface PortfolioInput {
   usdBrl: number | null;
 }
 
-/** Return value of `loadPortfolio()` (#4). */
+/** Return value of `loadPortfolio()`. */
 export interface Portfolio extends PortfolioInput {
   /** Most recent stored quote (to show "updated at"). */
   quotesUpdatedAt: Date | null;
-  /** Caps per tag value, for `calculateContribution` and the dashboard (#27). */
+  /** Caps per tag value, for `calculateContribution` and the dashboard. */
   tagLimits: TagLimit[];
 }
 
-// ---------- Evaluation (output of evaluatePortfolio, #3) ----------
+// ---------- Evaluation (output of evaluatePortfolio) ----------
 /** Percentages are 0–1 fractions; deviations too (0.02 = 2 pp). */
 export interface EvaluatedAsset {
   asset: Asset;
@@ -120,12 +117,12 @@ export interface PortfolioEvaluation {
   usdBrl: number | null;
 }
 
-// ---------- Contribution ("aporte": #3, #10, #11) ----------
+// ---------- Contribution ("aporte") ----------
 export interface ContributionInput {
   evaluation: PortfolioEvaluation;
   /** Contribution amount in BRL. */
   amount: number;
-  /** Caps per tag value (#27); empty = no cap. */
+  /** Caps per tag value; empty = no cap. */
   limits: TagLimit[];
 }
 
@@ -143,7 +140,7 @@ export type ContributionWarningCode =
   | "tag_over_limit" // a tag already holds more than its cap (its assets get nothing)
   | "tag_limit_reached" // a purchase was trimmed so the tag stays within its cap
   | "tag_limit_leftover" // money kept out by a cap found no other asset in its class
-  | "below_min_purchase" // N assets skipped because their purchase was below the minimum (#38)
+  | "below_min_purchase" // N assets skipped because their purchase was below the minimum
   | "min_purchase_not_reached"; // no purchase reached a minimum: everything went to the largest deficit
 
 export interface ContributionIssue<C extends string> {

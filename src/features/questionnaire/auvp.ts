@@ -4,7 +4,7 @@ import { fetchAnalytics } from "@/server/auvp/analytics";
 import type { AssetQuestionnaire } from "./queries";
 import type { AssetSuggestions } from "./schema";
 
-/** Fetches Analítica and builds the preview rows (current answer × suggestion) for one asset (#26). */
+/** Fetches Analítica and builds the preview rows (current answer × suggestion) for one asset. */
 export async function suggestForAsset(
   data: AssetQuestionnaire,
   now: Date,

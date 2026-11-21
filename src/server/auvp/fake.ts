@@ -6,7 +6,7 @@ import codesWege3 from "./fixtures/codes-WEGE3.json";
 import dividendsHglg11 from "./fixtures/dividends-HGLG11.json";
 import dividendsWege3 from "./fixtures/dividends-WEGE3.json";
 
-// E2E=true: Analítica answered from the real responses captured for #26, never the network.
+// E2E=true: Analítica answered from the real responses captured from a real session, never the network.
 // The credential check still runs against the e2e database (sessions encrypted with E2E_AUVP_KEY),
 // so the tests can also exercise "not connected" and "expired".
 

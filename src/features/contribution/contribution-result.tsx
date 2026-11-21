@@ -13,7 +13,7 @@ export function ContributionResultView({
   children,
 }: {
   suggestion: ContributionSuggestion;
-  /** Rendered at the bottom of each purchase row (the per-line "Registrar", #24). */
+  /** Rendered at the bottom of each purchase row (the per-line "Registrar"). */
   purchaseAction?: (purchase: SuggestedPurchase) => React.ReactNode;
   children?: React.ReactNode;
 }) {

@@ -17,7 +17,7 @@ export type QuestionFormInput = z.input<typeof questionFormSchema>;
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
-/** Answers picked in the AUVP preview, by asset id then question id (#26). */
+/** Answers picked in the AUVP preview, by asset id then question id. */
 export const auvpAnswersSchema = z.record(z.string().regex(/^\d+$/), answersSchema);
 
 export interface SuggestionRow {

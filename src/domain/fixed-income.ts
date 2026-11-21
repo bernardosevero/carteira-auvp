@@ -1,4 +1,4 @@
-// Fixed income (#28): maturity buckets, projected value of prefixed bonds and the
+// Fixed income: maturity buckets, projected value of prefixed bonds and the
 // regressive income tax. Dates are "YYYY-MM-DD" strings (the `date` columns) and
 // `today` is always passed in, so every rule is deterministic.
 

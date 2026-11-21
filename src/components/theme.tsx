@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 /**
- * Light/dark theme (#18): follows the system by default, choice saved in
+ * Light/dark theme: follows the system by default, choice saved in
  * localStorage; next-themes sets the `.dark` class before paint (no flash).
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

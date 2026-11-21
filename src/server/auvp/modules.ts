@@ -1,4 +1,4 @@
-// AUVP products reachable from our server (#19). Protocol observed in the community
+// AUVP products reachable from our server. Protocol observed in the community
 // project rod-moraes/mcp-auvp; reimplemented here (that project has no license).
 
 export const AUVP_MODULES = [
@@ -47,7 +47,7 @@ export const MODULES: Record<AuvpModule, ModuleConfig> = {
     auth: "cookie",
     fetchSite: "same-origin",
   },
-  // Read routes mapped in #41 (docs/auvp.md): GET /auth/me holds the whole portfolio
+  // Read routes mapped in docs/auvp.md: GET /auth/me holds the whole portfolio
   // (assets, diagramQuestions, investimentGoals); /assets/sugestions and
   // /assets/:id/force-strength search the catalog. Token: 7-day JWT, no refresh.
   portfolio: {

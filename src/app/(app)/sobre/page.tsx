@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const REPO_URL = "https://github.com/bernardosevero/carteira-auvp";
 
-// Static page (#44): what the app is, who it is for and that it is not affiliated with AUVP.
+// Static page: what the app is, who it is for and that it is not affiliated with AUVP.
 // The text is pt-BR like the rest of the interface.
 export default function AboutPage() {
   return (

@@ -6,7 +6,7 @@ import { dbCredentialStore } from "../src/server/auvp/credentials";
 import { parseSecretKey } from "../src/server/auvp/crypto";
 import { isAuvpModule } from "../src/server/auvp/modules";
 
-// Prints the *shape* of an AUVP response (keys and types), never its values (#41), so the
+// Prints the *shape* of an AUVP response (keys and types), never its values, so the
 // output can go into docs and issue comments. Values from AUVP are personal data (positions)
 // or non-public content (question texts); only the fields named in --enum print their
 // distinct values, and only for short enum-like strings (types, diagram keys, criteria).

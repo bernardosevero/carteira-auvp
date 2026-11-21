@@ -4,7 +4,7 @@ import { assets, classes } from "@/db/schema";
 import type { Asset, AssetClass, Questionnaire } from "@/domain/types";
 import { logoUrl } from "./logos";
 
-/** An asset with the logo to show next to its ticker (#25). */
+/** An asset with the logo to show next to its ticker. */
 export type ListedAsset = Asset & { logoUrl: string | null };
 
 export async function listAssets(): Promise<ListedAsset[]> {
@@ -18,13 +18,13 @@ export async function getAsset(id: number): Promise<Asset | undefined> {
 }
 
 export interface TagSuggestions {
-  /** Sectors used by assets whose class has each questionnaire, so a FII is not offered "Bancos" (#23). */
+  /** Sectors used by assets whose class has each questionnaire, so a FII is not offered "Bancos". */
   sector: Record<Questionnaire, string[]>;
   exposure: string[];
   tag: string[];
 }
 
-/** Values already used in each tag field, for the form's suggestions (#18). */
+/** Values already used in each tag field, for the form's suggestions. */
 export async function listTagSuggestions(): Promise<TagSuggestions> {
   const rows = await db
     .select({

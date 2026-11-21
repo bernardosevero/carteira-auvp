@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
-// Shared contract (#2): M1 routes (URLs and labels are pt-BR on purpose).
+// Shared contract: M1 routes (URLs and labels are pt-BR on purpose).
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Alocação", icon: PieChart },
   { href: "/aporte", label: "Aporte", icon: HandCoins },
@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/questionario", label: "Questionário", icon: ClipboardCheck },
 ];
 
-/** Secondary item (#44): icon only on phones so the five main tabs keep their width. */
+/** Secondary item: icon only on phones so the five main tabs keep their width. */
 export const ABOUT_ITEM: NavItem = { href: "/sobre", label: "Sobre", icon: Info };
 
 function isActive(pathname: string, href: string) {

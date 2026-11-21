@@ -56,7 +56,7 @@ export const assetFormSchema = z
     sector: optionalText,
     exposure: optionalText,
     importedScore: optionalNumber.pipe(z.number().int("Nota deve ser inteira").nullable()),
-    // Fixed income (#28).
+    // Fixed income.
     maturityDate: optionalDate,
     purchaseDate: optionalDate,
     indexer: z.enum(["", "pre", "ipca", "cdi", "selic"]).transform((s) => (s === "" ? null : s)),
@@ -65,7 +65,7 @@ export const assetFormSchema = z
       .pipe(z.number().min(0, "Taxa não pode ser negativa").nullable())
       .transform((n) => (n === null ? null : n / 100)),
     taxExempt: z.boolean(),
-    /** Minimum purchase (#38) in BRL; empty = the class's, 0 = none. */
+    /** Minimum purchase in BRL; empty = the class's, 0 = none. */
     minPurchase: optionalNumber.pipe(
       z.number().min(0, "Compra mínima não pode ser negativa").nullable(),
     ),

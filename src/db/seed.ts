@@ -15,8 +15,8 @@ type NewTagLimit = typeof tagLimits.$inferInsert;
 
 const CLASSES: NewClass[] = (
   [
-    // Colors darkened to ≥ 3:1 contrast on both themes (#18).
-    // R$ 100 minimum purchase on the equity classes (#38); fixed income and crypto have none.
+    // Colors darkened to ≥ 3:1 contrast on both themes.
+    // R$ 100 minimum purchase on the equity classes; fixed income and crypto have none.
     {
       name: "Ações Nacionais",
       target: 0.3,
@@ -61,7 +61,7 @@ const CLASSES: NewClass[] = (
   ] as const
 ).map((c, i) => ({ ...c, sortOrder: i + 1 }));
 
-// Example questions. The criterion keys are the ones the Analítica rules understand (#26), and
+// Example questions. The criterion keys are the ones the Analítica rules understand, and
 // the first number in a text is that rule's threshold, so the texts carry no other numbers.
 const STOCK_QUESTIONS: [string, string][] = [
   ["ROE", "Exemplo: o ROE ficou acima de 5% na maioria dos anos?"],
@@ -497,7 +497,7 @@ const DESCRIPTIONS: Record<string, string> = {
   VNQ: "ETF de REITs americanos",
 };
 
-/** Sector of BR stocks and FIIs (#18). */
+/** Sector of BR stocks and FIIs. */
 const SECTORS: Record<string, string> = {
   ITSA4: "Holding/Bancos",
   B3SA3: "Serviços financeiros",
@@ -521,7 +521,7 @@ const SECTORS: Record<string, string> = {
   RURA11: "Agronegócio",
 };
 
-/** Country/market/theme of the international assets (#18). */
+/** Country/market/theme of the international assets. */
 const EXPOSURES: Record<string, string> = {
   VEA: "Desenvolvidos (Não EUA)",
   VOO: "EUA",
@@ -534,7 +534,7 @@ const EXPOSURES: Record<string, string> = {
   VNQ: "Imóveis EUA",
 };
 
-/** Fixed-income data of the demo bonds (#28), matching their descriptions. */
+/** Fixed-income data of the demo bonds, matching their descriptions. */
 const FIXED_INCOME: Record<
   string,
   Pick<NewAsset, "maturityDate" | "purchaseDate" | "indexer" | "rate" | "taxExempt">
@@ -555,7 +555,7 @@ const FIXED_INCOME: Record<
   },
 };
 
-/** Caps per tag value (#27): no more than 5% of the portfolio in gold. */
+/** Caps per tag value: no more than 5% of the portfolio in gold. */
 export const SEED_TAG_LIMITS: NewTagLimit[] = [{ field: "exposure", value: "Ouro", maxPct: 0.05 }];
 
 /** VNQ answers (real estate questionnaire, in question order). */

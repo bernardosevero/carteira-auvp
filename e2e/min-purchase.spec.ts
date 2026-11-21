@@ -5,7 +5,7 @@ import { assets, classes } from "../src/db/schema";
 import type { SeedDb } from "../src/db/seed";
 import { expect, test } from "./fixtures";
 
-// Minimum purchase per class and per asset (#38). The seed sets R$ 100 on the equity classes.
+// Minimum purchase per class and per asset. The seed sets R$ 100 on the equity classes.
 
 async function purchases(page: Page) {
   const items = page.getByRole("list", { name: "Compras" }).getByRole("listitem");

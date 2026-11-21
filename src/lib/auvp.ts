@@ -3,7 +3,7 @@ import type { Asset } from "@/domain/types";
 const BASE = "https://analitica.auvp.com.br";
 
 /**
- * AUVP Analítica detail page of an asset, derived from its type/source (#18).
+ * AUVP Analítica detail page of an asset, derived from its type/source.
  * Routes checked in the browser: /acoes, /fiis (also Fiagro), /etfs (BR and
  * US, including VNQ), /reits and /stocks. BDRs have no page (404), and crypto
  * and Manual fixed income are not covered, so they get no link.

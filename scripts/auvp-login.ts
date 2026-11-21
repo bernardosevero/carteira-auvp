@@ -9,7 +9,7 @@ import { encryptSecret, parseSecretKey } from "../src/server/auvp/crypto";
 import { hasSessionCookies, jwtExpiry } from "../src/server/auvp/headers";
 import { MODULES, type CredentialModule } from "../src/server/auvp/modules";
 
-// Runs on the owner's computer (#19): opens Chromium with a persistent profile, waits for the
+// Runs on the owner's computer: opens Chromium with a persistent profile, waits for the
 // AUVP login (SSO), captures each product's session and saves it encrypted in the database.
 // Usage: npm run auvp:login [-- finance analytics community portfolio]
 // Needs DATABASE_URL (the same database as the app) and AUVP_SECRET_KEY (the same key as Vercel).

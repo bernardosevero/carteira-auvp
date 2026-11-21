@@ -28,7 +28,7 @@ function valueInBRL(asset: Asset, priceBRL: number | null): number | null {
 }
 
 /**
- * Evaluates the portfolio (#1): value in BRL, score, effective weight, ideal %
+ * Evaluates the portfolio: value in BRL, score, effective weight, ideal %
  * (of the class and of the portfolio), current % and deviation of each asset,
  * plus totals per class.
  */

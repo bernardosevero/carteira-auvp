@@ -124,7 +124,7 @@ function TextField({
 const NOT_SET = "__not_set";
 const OTHER = "__other";
 
-/** Select over the values already in use, plus "Outro…" to type a new one (#23). */
+/** Select over the values already in use, plus "Outro…" to type a new one. */
 function ChoiceField({
   control,
   name,
@@ -205,10 +205,10 @@ export function AssetForm({
   const source = useWatch({ control, name: "source" });
   const isManual = source === "Manual";
   const [type, ticker, classId] = useWatch({ control, name: ["type", "ticker", "classId"] });
-  // Bond fields (#28) only for Manual assets or assets in a fixed-income class.
+  // Bond fields only for Manual assets or assets in a fixed-income class.
   const selectedClass = classes.find((c) => String(c.id) === classId);
   const className = selectedClass?.name ?? "";
-  // The class minimum (#38) shows as the hint of an empty field.
+  // The class minimum shows as the hint of an empty field.
   const classMin = selectedClass?.minPurchase ? formatBRL(selectedClass.minPurchase) : null;
   const isFixedIncome = isManual || /renda fixa/i.test(className);
 
@@ -217,7 +217,7 @@ export function AssetForm({
     if (!asset && !form.getFieldState("taxExempt").isDirty)
       form.setValue("taxExempt", defaultTaxExempt(type, ticker));
   }, [asset, form, type, ticker]);
-  // Sectors follow the class questionnaire; a class without one is offered every sector (#23).
+  // Sectors follow the class questionnaire; a class without one is offered every sector.
   const questionnaire = classes.find((c) => String(c.id) === classId)?.questionnaire;
   const sectorOptions = questionnaire
     ? suggestions.sector[questionnaire]

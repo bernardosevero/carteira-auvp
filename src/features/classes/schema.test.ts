@@ -60,7 +60,7 @@ describe("classFormSchema", () => {
     });
   });
 
-  it("reads the minimum purchase in BRL with the pt-BR comma; empty = none (#38)", () => {
+  it("reads the minimum purchase in BRL with the pt-BR comma; empty = none", () => {
     const base = {
       name: "X",
       targetPct: "1",

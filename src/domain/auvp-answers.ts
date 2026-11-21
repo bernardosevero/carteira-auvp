@@ -1,6 +1,6 @@
 import type { AnswerValue, Question, Questionnaire } from "./types";
 
-// Suggested questionnaire answers from AUVP Analítica data (#26, option b of docs/auvp-import.md).
+// Suggested questionnaire answers from AUVP Analítica data (option b of docs/auvp-import.md).
 // Only objective criteria get a suggestion; subjective ones ("boa gestão?", "líder do setor?") stay manual.
 // The threshold of each rule is the first number in the question text, so editing the question
 // ("ROE maior que 10%?") changes the rule; the default applies when the text has no number.
