@@ -22,7 +22,9 @@ export async function suggestContribution(amount: number): Promise<ContributionS
   return {
     amount,
     result: calculateContribution(evaluatePortfolio(portfolio), amount, portfolio.tagLimits),
-    classes: Object.fromEntries(portfolio.classes.map((c) => [c.id, { name: c.name, color: c.color }])),
+    classes: Object.fromEntries(
+      portfolio.classes.map((c) => [c.id, { name: c.name, color: c.color }]),
+    ),
     assetOptions: registerAssetOptions(portfolio),
     logos: Object.fromEntries(portfolio.assets.map((a) => [a.id, logoUrl(a)])),
   };

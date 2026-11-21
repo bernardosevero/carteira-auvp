@@ -17,8 +17,10 @@ const MANUAL_STEP = 100;
 /** Recomputing the tag rooms against the invested total settles in 1–2 rounds; this is a safety stop. */
 const MAX_CAP_ROUNDS = 10;
 
-const pct = (value: number) => `${(value * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
-const brl = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pct = (value: number) =>
+  `${(value * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+const brl = (value: number) =>
+  value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const sumOf = (values: Iterable<number>) => [...values].reduce((sum, v) => sum + v, 0);
 
@@ -117,12 +119,16 @@ function capsOf(evaluation: PortfolioEvaluation, limits: TagLimit[]): Cap[] {
 
 /** The tag already holds more than its cap, before the contribution. */
 function isOverLimit(cap: Cap, evaluation: PortfolioEvaluation) {
-  return evaluation.totalValue > 0 && cap.valueBRL / evaluation.totalValue > cap.limit.maxPct + EPSILON;
+  return (
+    evaluation.totalValue > 0 && cap.valueBRL / evaluation.totalValue > cap.limit.maxPct + EPSILON
+  );
 }
 
 /** How much the contribution may still put in each tag: max(0, max % × total after − current value). */
 function roomsFor(caps: Cap[], totalAfter: number): Map<Cap, number> {
-  return new Map(caps.map((cap) => [cap, Math.max(0, cap.limit.maxPct * totalAfter - cap.valueBRL)]));
+  return new Map(
+    caps.map((cap) => [cap, Math.max(0, cap.limit.maxPct * totalAfter - cap.valueBRL)]),
+  );
 }
 
 // ---------- Calculation ----------
@@ -142,7 +148,12 @@ interface Deficits {
  * the rest of its share goes to the other eligible assets of the class. Each
  * round freezes at least one asset, so the loop ends.
  */
-function deficits(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], rooms: Map<Cap, number>): Deficits {
+function deficits(
+  evaluation: PortfolioEvaluation,
+  amount: number,
+  caps: Cap[],
+  rooms: Map<Cap, number>,
+): Deficits {
   const totalAfter = evaluation.totalValue + amount;
   const frozen = new Map<EvaluatedAsset, number>();
   const trimmed = new Set<Cap>();
@@ -153,7 +164,11 @@ function deficits(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], 
       const eligible = members.filter((a) => a.eligible);
       const free = eligible.filter((a) => !frozen.has(a));
       // Non-eligible and frozen assets keep their value (plus what a frozen one still buys).
-      const held = sumOf(members.filter((a) => !free.includes(a)).map((a) => (a.valueBRL ?? 0) + (frozen.get(a) ?? 0)));
+      const held = sumOf(
+        members
+          .filter((a) => !free.includes(a))
+          .map((a) => (a.valueBRL ?? 0) + (frozen.get(a) ?? 0)),
+      );
       const investable = Math.max(0, c.assetClass.target * totalAfter - held);
       const weightSum = sumOf(free.map((a) => a.weight));
       const wanted = free.map((a) => {
@@ -163,7 +178,9 @@ function deficits(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], 
       // The class never buys past its own target, even when one asset is above its share.
       const classRoom = Math.max(
         0,
-        c.assetClass.target * totalAfter - c.valueBRL - sumOf(eligible.map((a) => frozen.get(a) ?? 0)),
+        c.assetClass.target * totalAfter -
+          c.valueBRL -
+          sumOf(eligible.map((a) => frozen.get(a) ?? 0)),
       );
       const wantedSum = sumOf(wanted);
       const scale = wantedSum > classRoom ? classRoom / wantedSum : 1;
@@ -194,7 +211,8 @@ function minPurchaseOf(a: EvaluatedAsset) {
   return min > 0 ? min : 0;
 }
 
-const isBelowMin = (a: EvaluatedAsset, value: number) => value > 0 && value < minPurchaseOf(a) - 0.005;
+const isBelowMin = (a: EvaluatedAsset, value: number) =>
+  value > 0 && value < minPurchaseOf(a) - 0.005;
 
 /**
  * Money (BRL) each asset receives before rounding (step 4 of #1). Without
@@ -203,7 +221,11 @@ const isBelowMin = (a: EvaluatedAsset, value: number) => value > 0 && value < mi
  * deficit; what the class cannot take goes to the other classes by deficit, and
  * what nobody can take is leftover. No asset gets more than its deficit.
  */
-function budgets(byAsset: Map<EvaluatedAsset, number>, amount: number, skipped: Set<EvaluatedAsset>) {
+function budgets(
+  byAsset: Map<EvaluatedAsset, number>,
+  amount: number,
+  skipped: Set<EvaluatedAsset>,
+) {
   const factor = Math.min(1, amount / sumOf(byAsset.values()));
   const budget = new Map<EvaluatedAsset, number>();
   const live = [...byAsset.keys()].filter((a) => !skipped.has(a) && byAsset.get(a)! > EPSILON);
@@ -249,10 +271,19 @@ interface Plan {
  * skips one asset, so the loop ends. When nothing reaches a minimum, the
  * asset with the largest deficit that can be bought takes everything.
  */
-function plan(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], rooms: Map<Cap, number>): Plan {
+function plan(
+  evaluation: PortfolioEvaluation,
+  amount: number,
+  caps: Cap[],
+  rooms: Map<Cap, number>,
+): Plan {
   const { byAsset, trimmed } = deficits(evaluation, amount, caps, rooms);
   const deficitSum = sumOf(byAsset.values());
-  const result = (quantities: Map<EvaluatedAsset, number>, skipped: EvaluatedAsset[], forced: EvaluatedAsset | null) => ({
+  const result = (
+    quantities: Map<EvaluatedAsset, number>,
+    skipped: EvaluatedAsset[],
+    forced: EvaluatedAsset | null,
+  ) => ({
     quantities,
     invested: sumOf([...quantities].map(([a, quantity]) => quantity * buyPrice(a)!)),
     deficitSum,
@@ -265,7 +296,9 @@ function plan(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], room
   const skipped = new Set<EvaluatedAsset>();
   for (;;) {
     const quantities = buy(byAsset, amount, caps, rooms, skipped);
-    const below = [...quantities].filter(([a, quantity]) => isBelowMin(a, quantity * buyPrice(a)!)).map(([a]) => a);
+    const below = [...quantities]
+      .filter(([a, quantity]) => isBelowMin(a, quantity * buyPrice(a)!))
+      .map(([a]) => a);
     if (below.length === 0) {
       const bought = [...quantities.values()].some((quantity) => quantity > 0);
       if (bought || skipped.size === 0) return result(quantities, [...skipped], null);
@@ -277,8 +310,19 @@ function plan(evaluation: PortfolioEvaluation, amount: number, caps: Cap[], room
   // Nothing reached its minimum: the whole amount goes to the largest deficit.
   const candidates = [...byAsset.keys()].sort((x, y) => byAsset.get(y)! - byAsset.get(x)!);
   for (const forced of candidates) {
-    const quantities = buy(byAsset, amount, caps, rooms, new Set(candidates.filter((a) => a !== forced)));
-    if ((quantities.get(forced) ?? 0) > 0) return result(quantities, [...skipped].filter((a) => a !== forced), forced);
+    const quantities = buy(
+      byAsset,
+      amount,
+      caps,
+      rooms,
+      new Set(candidates.filter((a) => a !== forced)),
+    );
+    if ((quantities.get(forced) ?? 0) > 0)
+      return result(
+        quantities,
+        [...skipped].filter((a) => a !== forced),
+        forced,
+      );
   }
   return result(new Map(), [...skipped], null);
 }
@@ -309,11 +353,13 @@ function buy(
   const roomLeft = new Map(
     caps.map((cap) => [
       cap,
-      rooms.get(cap)! - sumOf(cap.members.map((a) => (quantities.get(a) ?? 0) * (buyPrice(a) ?? 0))),
+      rooms.get(cap)! -
+        sumOf(cap.members.map((a) => (quantities.get(a) ?? 0) * (buyPrice(a) ?? 0))),
     ]),
   );
   const capsOfAsset = (a: EvaluatedAsset) => caps.filter((cap) => cap.members.includes(a));
-  const tagRoom = (a: EvaluatedAsset) => Math.min(Infinity, ...capsOfAsset(a).map((cap) => roomLeft.get(cap)!));
+  const tagRoom = (a: EvaluatedAsset) =>
+    Math.min(Infinity, ...capsOfAsset(a).map((cap) => roomLeft.get(cap)!));
 
   // Step 6: spend the leftover on the largest remaining deficit that fits.
   const exhausted = new Set<EvaluatedAsset>();
@@ -346,7 +392,9 @@ function buy(
 
 /** Value each cap holds once the plan is bought. */
 function capValueAfter(cap: Cap, p: Plan) {
-  return cap.valueBRL + sumOf(cap.members.map((a) => (p.quantities.get(a) ?? 0) * (buyPrice(a) ?? 0)));
+  return (
+    cap.valueBRL + sumOf(cap.members.map((a) => (p.quantities.get(a) ?? 0) * (buyPrice(a) ?? 0)))
+  );
 }
 
 /**
@@ -407,7 +455,10 @@ export function calculateContribution(
     });
   }
   if (p.deficitSum <= EPSILON && p.trimmed.size === 0) {
-    warnings.push({ code: "no_deficit", message: "Nenhum ativo está abaixo do alvo; não há o que comprar." });
+    warnings.push({
+      code: "no_deficit",
+      message: "Nenhum ativo está abaixo do alvo; não há o que comprar.",
+    });
   }
   if (p.trimmed.size > 0) {
     // Leftover beyond what the uncapped calculation leaves is money the caps kept out.
@@ -441,7 +492,13 @@ export function calculateContribution(
     })
     .sort((x, y) => y.value - x.value);
 
-  return { errors, warnings, purchases, invested: p.invested, leftover: Math.max(0, amount - p.invested) };
+  return {
+    errors,
+    warnings,
+    purchases,
+    invested: p.invested,
+    leftover: Math.max(0, amount - p.invested),
+  };
 }
 
 function round(value: number, decimals: number) {

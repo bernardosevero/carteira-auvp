@@ -2,7 +2,14 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { answers, assets, classes, questions } from "@/db/schema";
 import { evaluateScore } from "@/domain/score";
-import type { AnswerValue, Asset, AssetClass, Question, Questionnaire, ScoreEvaluation } from "@/domain/types";
+import type {
+  AnswerValue,
+  Asset,
+  AssetClass,
+  Question,
+  Questionnaire,
+  ScoreEvaluation,
+} from "@/domain/types";
 import { logoUrl } from "@/features/assets/logos";
 
 export interface QuestionnaireAsset {
@@ -23,7 +30,9 @@ export async function listQuestions(questionnaire: Questionnaire): Promise<Quest
 }
 
 /** Assets of the classes that use the questionnaire, with their score. */
-export async function listQuestionnaireAssets(questionnaire: Questionnaire): Promise<QuestionnaireAsset[]> {
+export async function listQuestionnaireAssets(
+  questionnaire: Questionnaire,
+): Promise<QuestionnaireAsset[]> {
   const rows = await db
     .select({ asset: assets, className: classes.name, classColor: classes.color })
     .from(assets)
@@ -39,11 +48,18 @@ export async function listQuestionnaireAssets(questionnaire: Questionnaire): Pro
       .from(answers)
       .where(
         and(
-          inArray(answers.assetId, rows.map((r) => r.asset.id)),
-          inArray(answers.questionId, questionList.map((q) => q.id)),
+          inArray(
+            answers.assetId,
+            rows.map((r) => r.asset.id),
+          ),
+          inArray(
+            answers.questionId,
+            questionList.map((q) => q.id),
+          ),
         ),
       );
-    for (const { assetId, answer } of answerRows) byAsset.set(assetId, [...(byAsset.get(assetId) ?? []), answer]);
+    for (const { assetId, answer } of answerRows)
+      byAsset.set(assetId, [...(byAsset.get(assetId) ?? []), answer]);
   }
 
   return rows.map(({ asset, className, classColor }) => ({
@@ -51,7 +67,11 @@ export async function listQuestionnaireAssets(questionnaire: Questionnaire): Pro
     className,
     classColor,
     logoUrl: logoUrl(asset),
-    evaluation: evaluateScore(byAsset.get(asset.id) ?? [], questionList.length, asset.importedScore),
+    evaluation: evaluateScore(
+      byAsset.get(asset.id) ?? [],
+      questionList.length,
+      asset.importedScore,
+    ),
   }));
 }
 
@@ -70,7 +90,8 @@ export async function getAssetQuestionnaire(assetId: number): Promise<AssetQuest
     .from(assets)
     .innerJoin(classes, eq(classes.id, assets.classId))
     .where(eq(assets.id, assetId));
-  const questionnaire = row?.assetClass.mode === "questionnaire" ? row.assetClass.questionnaire : null;
+  const questionnaire =
+    row?.assetClass.mode === "questionnaire" ? row.assetClass.questionnaire : null;
   if (!row || !questionnaire) return null;
 
   const questionList = await listQuestions(questionnaire);
@@ -78,7 +99,15 @@ export async function getAssetQuestionnaire(assetId: number): Promise<AssetQuest
     ? await db
         .select({ questionId: answers.questionId, answer: answers.answer })
         .from(answers)
-        .where(and(eq(answers.assetId, assetId), inArray(answers.questionId, questionList.map((q) => q.id))))
+        .where(
+          and(
+            eq(answers.assetId, assetId),
+            inArray(
+              answers.questionId,
+              questionList.map((q) => q.id),
+            ),
+          ),
+        )
     : [];
 
   return {

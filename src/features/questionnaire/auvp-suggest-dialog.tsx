@@ -50,15 +50,22 @@ export function AuvpSuggestDialog({
     startLoading(async () => {
       const result = await load();
       if (!result.ok) return void toast.error(result.error, { duration: 10_000 });
-      if (result.assets.length === 0) return void toast.info("Nenhum ativo com respostas faltando.");
+      if (result.assets.length === 0)
+        return void toast.info("Nenhum ativo com respostas faltando.");
       if (result.assets.every((a) => a.rows.length === 0)) {
         return void toast.info(result.assets.map((a) => `${a.ticker}: ${a.note}`).join(" "));
       }
       setPicked(
-        new Set(result.assets.flatMap((a) => a.rows.filter((r) => r.current === null).map((r) => key(a.assetId, r.questionId)))),
+        new Set(
+          result.assets.flatMap((a) =>
+            a.rows.filter((r) => r.current === null).map((r) => key(a.assetId, r.questionId)),
+          ),
+        ),
       );
       // Assets with something to save first; the ones without data only carry a note.
-      setPreview([...result.assets].sort((a, b) => Number(b.rows.length > 0) - Number(a.rows.length > 0)));
+      setPreview(
+        [...result.assets].sort((a, b) => Number(b.rows.length > 0) - Number(a.rows.length > 0)),
+      );
     });
 
   const toggle = (k: string) =>
@@ -73,7 +80,8 @@ export function AuvpSuggestDialog({
       const saved: Record<number, Record<number, AnswerValue>> = {};
       for (const a of preview ?? []) {
         for (const r of a.rows) {
-          if (picked.has(key(a.assetId, r.questionId))) (saved[a.assetId] ??= {})[r.questionId] = r.answer;
+          if (picked.has(key(a.assetId, r.questionId)))
+            (saved[a.assetId] ??= {})[r.questionId] = r.answer;
         }
       }
       const result = await applyAuvpAnswers(saved);
@@ -162,7 +170,11 @@ function SuggestionItem({
           <Badge
             variant="outline"
             data-testid="suggested-answer"
-            className={cn(row.answer === "yes" ? "border-primary text-primary" : "border-destructive text-destructive")}
+            className={cn(
+              row.answer === "yes"
+                ? "border-primary text-primary"
+                : "border-destructive text-destructive",
+            )}
           >
             {LABEL[row.answer]}
           </Badge>

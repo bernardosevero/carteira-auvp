@@ -27,11 +27,17 @@ export function ContributionResultView({
           {result.errors.map((e, i) => {
             const link = fixLink(e);
             return (
-              <li key={i} className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              <li
+                key={i}
+                className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
+              >
                 <CircleAlert className="size-4 shrink-0" />
                 <span className="flex-1">{e.message}</span>
                 {link && (
-                  <Link href={link.href} className="shrink-0 font-medium underline underline-offset-4">
+                  <Link
+                    href={link.href}
+                    className="shrink-0 font-medium underline underline-offset-4"
+                  >
                     {link.label}
                   </Link>
                 )}
@@ -95,13 +101,17 @@ export function ContributionResultView({
               <span className="font-medium">{p.ticker}</span>
               <span className="text-right font-semibold tabular-nums">{formatBRL(p.value)}</span>
               <span className="flex">
-                <ClassBadge name={classes[p.classId]?.name ?? "—"} color={classes[p.classId]?.color ?? null} />
+                <ClassBadge
+                  name={classes[p.classId]?.name ?? "—"}
+                  color={classes[p.classId]?.color ?? null}
+                />
               </span>
               <span className="text-right text-xs tabular-nums" data-testid="purchase-quantity">
                 {formatQuantity(p.quantity)} × {formatBRL(p.priceBRL)}
               </span>
               <span className="col-span-2 col-start-2 text-xs text-muted-foreground tabular-nums">
-                {formatPct(p.pctBefore, 2)} → {formatPct(p.pctAfter, 2)} · ideal {formatPct(p.idealPct, 2)}
+                {formatPct(p.pctBefore, 2)} → {formatPct(p.pctAfter, 2)} · ideal{" "}
+                {formatPct(p.idealPct, 2)}
               </span>
               {purchaseAction && <div className="col-span-2 mt-1.5">{purchaseAction(p)}</div>}
             </li>

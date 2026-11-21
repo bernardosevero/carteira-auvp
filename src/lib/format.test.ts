@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatIndexerRate, formatPct, formatPp, formatQuantity, parseDecimal } from "./format";
+import {
+  formatDate,
+  formatIndexerRate,
+  formatPct,
+  formatPp,
+  formatQuantity,
+  parseDecimal,
+} from "./format";
 
 describe("format", () => {
   it("formats quantities without a dangling separator", () => {

@@ -64,34 +64,34 @@ Each rule is tagged with what catches a violation: `[lint: <tool>]` means CI blo
 - **Internal code is English** (identifiers, files, DB tables/columns/enum values, comments, tests). **pt-BR only for what the user sees**: UI text, route URLs (`/aporte`, `/ativos`, `/classes`, `/questionario`) and user data (class names, question texts). `[review]`
 - Mobile-first: design for the phone viewport, then `md:`. Colors come from theme tokens (`bg-background`, `text-muted-foreground`…) so both themes work; user-defined colors (class colors) are inline styles. `[review]`
 - Numbers typed by the user go through `parseDecimal` (pt-BR comma); display through `src/lib/format.ts` (`formatBRL`, `formatPct`, `formatPp`, `formatQuantity`). `[review]`
-- Match the surrounding code: comment density, naming and idiom. Doc comments explain *why*; issue numbers (`#18`) mark where a rule came from. `[review]`
+- Match the surrounding code: comment density, naming and idiom. Doc comments explain _why_; issue numbers (`#18`) mark where a rule came from. `[review]`
 - e2e locators use roles and accessible names (`getByRole("listitem", { name: ticker })`); keep accessible names unique per row. `[review]` See `/writing-e2e-tests`.
 
 ### Naming map (issue text → code)
 
 The issues are written in Portuguese. Translate with this map.
 
-| Issue | Code |
-|---|---|
-| classe / meta / modo / ordem / cor | `AssetClass` (table `classes`) / `target` / `mode` / `sortOrder` / `color` |
-| modo `questionario` \| `manual` | `"questionnaire"` \| `"manual"` |
-| questionário `acoes` \| `fiis` | `"stocks"` \| `"real_estate"` |
+| Issue                                                                                                                                                     | Code                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| classe / meta / modo / ordem / cor                                                                                                                        | `AssetClass` (table `classes`) / `target` / `mode` / `sortOrder` / `color`                                                                                                                          |
+| modo `questionario` \| `manual`                                                                                                                           | `"questionnaire"` \| `"manual"`                                                                                                                                                                     |
+| questionário `acoes` \| `fiis`                                                                                                                            | `"stocks"` \| `"real_estate"`                                                                                                                                                                       |
 | ativo: descricao, tipo, classeId, fonte, idCotacao, moeda, quantidade, precoMedio, valorManual, pesoManual, aceitaAporte, notaImportada, setor, exposição | `Asset`: `description`, `type`, `classId`, `source`, `quoteId`, `currency`, `quantity`, `averagePrice`, `manualValue`, `manualWeight`, `acceptsContribution`, `importedScore`, `sector`, `exposure` |
-| fonte `B3` \| `EUA` \| `Cripto` \| `Manual` | `"B3"` \| `"US"` \| `"Crypto"` \| `"Manual"` |
-| pergunta: critério, texto | `Question`: `criterion`, `text` |
-| resposta `sim` \| `nao` | `Answer.answer`: `"yes"` \| `"no"` |
-| cotação: preco, moeda, fonte, atualizadoEm, status | `Quote`: `price`, `currency`, `provider`, `updatedAt`, status `"ok"` \| `"error"` |
-| nota / origem `respostas` \| `importada` \| `incompleta` / faltando | `score` / `"answers"` \| `"imported"` \| `"incomplete"` / `missing` |
-| `src/domain/nota.ts` · `avaliarNota` | `src/domain/score.ts` · `evaluateScore(answers, questionCount, importedScore)` |
-| `src/domain/alocacao.ts` · `avaliarCarteira` | `src/domain/allocation.ts` · `evaluatePortfolio(input: PortfolioInput): PortfolioEvaluation` |
-| `src/domain/aporte.ts` · `calcularAporte` | `src/domain/contribution.ts` · `calculateContribution(evaluation, amount): ContributionResult` |
-| `respostasPorAtivo`, `totalPerguntasPorQuestionario`, `usdbrl`, `atualizadoEm` | `answersByAsset`, `questionCountByQuestionnaire`, `usdBrl`, `quotesUpdatedAt` |
-| `AtivoAvaliado` / `ClasseAvaliada` / patrimônio | `EvaluatedAsset` / `EvaluatedClass` / `totalValue` |
-| `ResultadoAporte` {erros, avisos, compras, investido, sobra} | `ContributionResult` {`errors`, `warnings`, `purchases`, `invested`, `leftover`} |
-| % ideal na classe / na carteira, % atual, desvio, peso, elegível | `idealPctOfClass` / `idealPctOfPortfolio`, `currentPct`, `deviation`, `weight`, `eligible` |
-| `loadPortfolio`, `getQuotes`, `refreshQuotes` | same names (`src/server/portfolio.ts`, `src/server/quotes/`) |
-| `src/features/classes` · `ativos` · `questionario` · `alocacao` · `aporte` | `src/features/classes` · `assets` · `questionnaire` · `allocation` · `contribution` |
-| `src/features/aporte/registrar*` · `aplicarCompra` | `src/features/contribution/register*` · `applyPurchase(asset, quantity, price)` |
+| fonte `B3` \| `EUA` \| `Cripto` \| `Manual`                                                                                                               | `"B3"` \| `"US"` \| `"Crypto"` \| `"Manual"`                                                                                                                                                        |
+| pergunta: critério, texto                                                                                                                                 | `Question`: `criterion`, `text`                                                                                                                                                                     |
+| resposta `sim` \| `nao`                                                                                                                                   | `Answer.answer`: `"yes"` \| `"no"`                                                                                                                                                                  |
+| cotação: preco, moeda, fonte, atualizadoEm, status                                                                                                        | `Quote`: `price`, `currency`, `provider`, `updatedAt`, status `"ok"` \| `"error"`                                                                                                                   |
+| nota / origem `respostas` \| `importada` \| `incompleta` / faltando                                                                                       | `score` / `"answers"` \| `"imported"` \| `"incomplete"` / `missing`                                                                                                                                 |
+| `src/domain/nota.ts` · `avaliarNota`                                                                                                                      | `src/domain/score.ts` · `evaluateScore(answers, questionCount, importedScore)`                                                                                                                      |
+| `src/domain/alocacao.ts` · `avaliarCarteira`                                                                                                              | `src/domain/allocation.ts` · `evaluatePortfolio(input: PortfolioInput): PortfolioEvaluation`                                                                                                        |
+| `src/domain/aporte.ts` · `calcularAporte`                                                                                                                 | `src/domain/contribution.ts` · `calculateContribution(evaluation, amount): ContributionResult`                                                                                                      |
+| `respostasPorAtivo`, `totalPerguntasPorQuestionario`, `usdbrl`, `atualizadoEm`                                                                            | `answersByAsset`, `questionCountByQuestionnaire`, `usdBrl`, `quotesUpdatedAt`                                                                                                                       |
+| `AtivoAvaliado` / `ClasseAvaliada` / patrimônio                                                                                                           | `EvaluatedAsset` / `EvaluatedClass` / `totalValue`                                                                                                                                                  |
+| `ResultadoAporte` {erros, avisos, compras, investido, sobra}                                                                                              | `ContributionResult` {`errors`, `warnings`, `purchases`, `invested`, `leftover`}                                                                                                                    |
+| % ideal na classe / na carteira, % atual, desvio, peso, elegível                                                                                          | `idealPctOfClass` / `idealPctOfPortfolio`, `currentPct`, `deviation`, `weight`, `eligible`                                                                                                          |
+| `loadPortfolio`, `getQuotes`, `refreshQuotes`                                                                                                             | same names (`src/server/portfolio.ts`, `src/server/quotes/`)                                                                                                                                        |
+| `src/features/classes` · `ativos` · `questionario` · `alocacao` · `aporte`                                                                                | `src/features/classes` · `assets` · `questionnaire` · `allocation` · `contribution`                                                                                                                 |
+| `src/features/aporte/registrar*` · `aplicarCompra`                                                                                                        | `src/features/contribution/register*` · `applyPurchase(asset, quantity, price)`                                                                                                                     |
 
 Route folders under `src/app/(app)/` keep the pt-BR URL names (`aporte/`, `ativos/`, `classes/`, `questionario/`).
 

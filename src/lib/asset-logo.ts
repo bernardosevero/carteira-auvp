@@ -37,7 +37,9 @@ const COINGECKO_IMAGES: Record<string, string> = {
  * coins, null for Manual fixed income, BDRs (AUVP only has the placeholder)
  * and unknown coins. The caller shows a fallback when it is null.
  */
-export function assetLogoUrl(asset: Pick<Asset, "ticker" | "type" | "source" | "quoteId">): string | null {
+export function assetLogoUrl(
+  asset: Pick<Asset, "ticker" | "type" | "source" | "quoteId">,
+): string | null {
   const ticker = encodeURIComponent(asset.ticker.trim().toUpperCase());
   if (!ticker || asset.source === "Manual") return null;
   if (asset.source === "Crypto") {
@@ -50,6 +52,9 @@ export function assetLogoUrl(asset: Pick<Asset, "ticker" | "type" | "source" | "
 
 /** First two letters of the ticker for the fallback ("WEGE3" → "WE", "O" → "O"). */
 export function tickerInitials(ticker: string): string {
-  const letters = ticker.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  const letters = ticker
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "");
   return (letters || ticker.trim().toUpperCase()).slice(0, 2);
 }

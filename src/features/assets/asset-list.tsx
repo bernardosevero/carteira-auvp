@@ -25,7 +25,12 @@ export function AssetList({ assets, classes }: { assets: ListedAsset[]; classes:
       color: c.color,
       items: visible.filter((a) => a.classId === c.id),
     })),
-    { key: "none", name: "Sem classe", color: null, items: visible.filter((a) => a.classId === null) },
+    {
+      key: "none",
+      name: "Sem classe",
+      color: null,
+      items: visible.filter((a) => a.classId === null),
+    },
   ].filter((g) => g.items.length > 0);
 
   return (
@@ -51,7 +56,9 @@ export function AssetList({ assets, classes }: { assets: ListedAsset[]; classes:
         />
       </div>
 
-      {groups.length === 0 && <p className="text-sm text-muted-foreground">Nenhum ativo encontrado.</p>}
+      {groups.length === 0 && (
+        <p className="text-sm text-muted-foreground">Nenhum ativo encontrado.</p>
+      )}
 
       {groups.map((g) => (
         <section key={g.key} aria-label={g.name} className="flex flex-col gap-2">
@@ -64,8 +71,17 @@ export function AssetList({ assets, classes }: { assets: ListedAsset[]; classes:
           <ul className="flex flex-col divide-y rounded-xl border">
             {g.items.map((a) => (
               <li key={a.id} className="flex items-center transition-colors hover:bg-muted/50">
-                <Link href={`/ativos/${a.id}`} aria-label={a.ticker} className="flex min-w-0 flex-1 items-center gap-3 p-3">
-                  <AssetLogo ticker={a.ticker} src={a.logoUrl} color={g.color} manual={a.source === "Manual"} />
+                <Link
+                  href={`/ativos/${a.id}`}
+                  aria-label={a.ticker}
+                  className="flex min-w-0 flex-1 items-center gap-3 p-3"
+                >
+                  <AssetLogo
+                    ticker={a.ticker}
+                    src={a.logoUrl}
+                    color={g.color}
+                    manual={a.source === "Manual"}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{a.ticker}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -78,7 +94,7 @@ export function AssetList({ assets, classes }: { assets: ListedAsset[]; classes:
                     {a.source === "Manual" ? formatBRL(a.manualValue) : formatQuantity(a.quantity)}
                   </span>
                 </Link>
-                <AuvpLink asset={a} className="w-10 justify-center self-stretch items-center" />
+                <AuvpLink asset={a} className="w-10 items-center justify-center self-stretch" />
               </li>
             ))}
           </ul>

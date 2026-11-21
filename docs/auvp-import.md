@@ -21,13 +21,13 @@ A opção (b) foi implementada só para as **respostas do questionário**. `impo
 
 Fixtures de WEGE3 e HGLG11 em `src/server/auvp/fixtures/`, sem cookies nem dados da conta.
 
-| Chamada | Resposta |
-|---|---|
-| `GET /api/codes?code=WEGE3` | `{ symbol, name, fullName, sector, isFund }`. Ticker desconhecido: **200** com `{ status: 404, body: { message } }` |
+| Chamada                                                           | Resposta                                                                                                                                                                                                    |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/codes?code=WEGE3`                                       | `{ symbol, name, fullName, sector, isFund }`. Ticker desconhecido: **200** com `{ status: 404, body: { message } }`                                                                                         |
 | `GET /api/balance?codes=WEGE3&indicators=roe,…&from=2021&to=2026` | `{ WEGE3: { "2021": { roe: "26.36", … }, …, "2026": {…} } }`: strings, `"---"` quando não há valor; o ano corrente = últimos 12 meses. Sem `from`/`to` vem só o ano corrente; `period=5Y` ou `ANUAL` dá 500 |
-| `GET /api/dividends?code=WEGE3&period=5Y&aggregate=ANUAL` | `{ data: [{ date: "2021", dividend, dy }, …, { date: "Últ. 12M" }], dividends: [{ last_date_prior, payment_date, value, type, … }], lastDividend }`. Sem `aggregate`: 400 |
-| `GET /api/fii-summary/HGLG11` | Resumos (IA) dos relatórios gerenciais: `{ items: [{ label, deliveryDate, urlView, fullContent }], isPremium }`. Sem métricas: **não usado** |
-| `GET /api/dres?asset=WEGE3&dre=receita_liquida&period=ANUAL` | Série trimestral e anual misturada (`start_date`/`end_date`/`value`). **Não usado**: o CAGR 5 anos já vem pronto em `/api/balance` |
+| `GET /api/dividends?code=WEGE3&period=5Y&aggregate=ANUAL`         | `{ data: [{ date: "2021", dividend, dy }, …, { date: "Últ. 12M" }], dividends: [{ last_date_prior, payment_date, value, type, … }], lastDividend }`. Sem `aggregate`: 400                                   |
+| `GET /api/fii-summary/HGLG11`                                     | Resumos (IA) dos relatórios gerenciais: `{ items: [{ label, deliveryDate, urlView, fullContent }], isPremium }`. Sem métricas: **não usado**                                                                |
+| `GET /api/dres?asset=WEGE3&dre=receita_liquida&period=ANUAL`      | Série trimestral e anual misturada (`start_date`/`end_date`/`value`). **Não usado**: o CAGR 5 anos já vem pronto em `/api/balance`                                                                          |
 
 Indicadores de `/api/balance` lidos: `roe`, `divida_liquida_ebitda`, `valor_mercado`, `cagr_receita_5_anos`, `cagr_lucro_liquido_5_anos`, `p_vp`. Também existem `dividend_yield`, `vacancia_fisica` e `vacancia_financeira` (FIIs). Não existem (vêm `"---"`): fundação, controle estatal e média do setor.
 
@@ -35,17 +35,18 @@ Indicadores de `/api/balance` lidos: `roe`, `divida_liquida_ebitda`, `valor_merc
 
 O limiar de cada regra é **o primeiro número do texto da pergunta** (`thresholdFrom`). Editar "maior que 5%" para "maior que 10%" muda a regra; o padrão vale quando o texto não tem número. O critério é comparado ignorando caixa e acentos, dentro do questionário certo. Com menos de 3 anos de dados (ROE, dívida), não há sugestão.
 
-| Questionário | Critério | Campo | Regra "sim" | Limiar (texto do seed) |
-|---|---|---|---|---|
-| Ações | ROE | `/api/balance` `roe`, últimos 5 anos | ROE > limiar em ≥ 80% dos anos (4 de 5) | 5 ("acima de 5%") |
-| Ações | CAGR | `/api/balance` `cagr_receita_5_anos`, `cagr_lucro_liquido_5_anos`, ano mais recente | receita **ou** lucro > limiar | 5 ("mais de 5% ao ano") |
-| Ações | DIVIDENDOS | `/api/dividends` `data` (anos completos), últimos 5 | pagou proventos em ≥ limiar anos | 4 (padrão; texto sem número) |
-| Ações | TAMANHO | `/api/balance` `valor_mercado`, ano mais recente | valor de mercado ≥ R$ limiar bi | 10 (padrão; texto sem número) |
-| Ações | POUCO ENDIVIDADA | `/api/balance` `divida_liquida_ebitda`, últimos 5 anos | máxima < limiar em todos os anos | 2 ("abaixo de 2") |
-| FIIs | P/VP | `/api/balance` `p_vp`, ano mais recente | P/VP < limiar | 1 ("abaixo de 1") |
-| FIIs | Dividendos | `/api/dividends` `dividends[].last_date_prior` (meses com data-com) | rendimentos em ≥ 10 meses em cada um dos últimos *limiar* anos completos | 4 ("há mais de 4 anos") |
+| Questionário | Critério         | Campo                                                                               | Regra "sim"                                                              | Limiar (texto do seed)        |
+| ------------ | ---------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------- |
+| Ações        | ROE              | `/api/balance` `roe`, últimos 5 anos                                                | ROE > limiar em ≥ 80% dos anos (4 de 5)                                  | 5 ("acima de 5%")             |
+| Ações        | CAGR             | `/api/balance` `cagr_receita_5_anos`, `cagr_lucro_liquido_5_anos`, ano mais recente | receita **ou** lucro > limiar                                            | 5 ("mais de 5% ao ano")       |
+| Ações        | DIVIDENDOS       | `/api/dividends` `data` (anos completos), últimos 5                                 | pagou proventos em ≥ limiar anos                                         | 4 (padrão; texto sem número)  |
+| Ações        | TAMANHO          | `/api/balance` `valor_mercado`, ano mais recente                                    | valor de mercado ≥ R$ limiar bi                                          | 10 (padrão; texto sem número) |
+| Ações        | POUCO ENDIVIDADA | `/api/balance` `divida_liquida_ebitda`, últimos 5 anos                              | máxima < limiar em todos os anos                                         | 2 ("abaixo de 2")             |
+| FIIs         | P/VP             | `/api/balance` `p_vp`, ano mais recente                                             | P/VP < limiar                                                            | 1 ("abaixo de 1")             |
+| FIIs         | Dividendos       | `/api/dividends` `dividends[].last_date_prior` (meses com data-com)                 | rendimentos em ≥ 10 meses em cada um dos últimos _limiar_ anos completos | 4 ("há mais de 4 anos")       |
 
 **Sem sugestão** (ficam manuais):
+
 - Subjetivas: TECNOLOGIA E PESQUISA, VANTAGENS COMPETITIVAS, GOVERNANÇA, Localização e Propriedades.
 - Sem dado na Analítica:
   - TEMPO DE MERCADO: a Analítica não tem a data de fundação.
@@ -63,16 +64,16 @@ Com a sessão real, WEGE3 recebe 5 sugestões (todas "sim") e HGLG11 recebe 2 (P
 - A Analítica é uma SPA que consome uma API interna (não documentada nem oficial) autenticada pela sessão do usuário logado (SSO `sso.auvp.com.br`, realm AUVP, cookie de sessão).
 - O projeto da comunidade [rod-moraes/mcp-auvp](https://github.com/rod-moraes/mcp-auvp) (não oficial) já mapeou os endpoints principais:
 
-| Endpoint | Conteúdo |
-|---|---|
-| `GET /api/codes?code=` | Dados cadastrais do ativo (nome, tipo, setor/segmento, nota AUVP) |
-| `GET /api/balance` | Balanço e indicadores (ROE, dívida líquida, EBITDA…) |
-| `GET /api/dres` | DREs (receita e lucro por ano → CAGR) |
-| `GET /api/dividends` | Histórico de proventos |
-| `GET /api/fii-summary/:ticker` | Resumo do FII (P/VP, dividend yield, vacância, inquilinos…) |
-| `GET /api/sectors`, `/api/segments` | Tabelas de setor/segmento |
-| `GET /api/quotes/:ticker` | Cotação |
-| `GET /api/codes/ranked-by-rating` | Ranking pela nota |
+| Endpoint                            | Conteúdo                                                          |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| `GET /api/codes?code=`              | Dados cadastrais do ativo (nome, tipo, setor/segmento, nota AUVP) |
+| `GET /api/balance`                  | Balanço e indicadores (ROE, dívida líquida, EBITDA…)              |
+| `GET /api/dres`                     | DREs (receita e lucro por ano → CAGR)                             |
+| `GET /api/dividends`                | Histórico de proventos                                            |
+| `GET /api/fii-summary/:ticker`      | Resumo do FII (P/VP, dividend yield, vacância, inquilinos…)       |
+| `GET /api/sectors`, `/api/segments` | Tabelas de setor/segmento                                         |
+| `GET /api/quotes/:ticker`           | Cotação                                                           |
+| `GET /api/codes/ranked-by-rating`   | Ranking pela nota                                                 |
 
 - As páginas públicas de detalhe (`/acoes/{T}`, `/fiis/{T}`, `/etfs/{T}`, `/reits/{T}`, `/stocks/{T}`) abrem sem login e já são linkadas em cada ativo (§6). O conteúdo premium (indicadores completos, nota) exige a sessão.
 - **A parte difícil já existe (#19):** `src/server/auvp/` é um cliente só leitura que usa as sessões capturadas por `npm run auvp:login`, guardadas criptografadas (AES-256-GCM) em `auvp_credentials`, e já trata expiração (401/403 → sessão rejeitada, `409 expired`). Ver [docs/auvp.md](auvp.md). A importação só precisa chamar `auvp().get("analytics", …)`.
@@ -82,18 +83,21 @@ Com a sessão real, WEGE3 recebe 5 sugestões (todas "sim") e HGLG11 recebe 2 (P
 ## Opções
 
 ### (a) mcp-auvp direto no Claude Code, sob demanda
+
 O usuário instala o MCP localmente, faz login pelo navegador e pede "responda o questionário de WEGE3"; o agente consulta a API e grava as respostas pelo app (ou gera um JSON para importar).
 
 - **Prós:** zero código no app; nada de credencial no servidor; as perguntas subjetivas ("boa gestão?", "líder no setor?") ganham uma análise em linguagem natural em vez de uma regra fixa.
 - **Contras:** manual (uma sessão por vez), depende de um projeto de terceiros, não atualiza sozinho, resultado não é reprodutível.
 
 ### (b) O app importa pelo cliente `src/server/auvp/`
+
 O servidor chama a Analítica pelo cliente existente (`auvp().get(...)`) e converte as respostas em respostas do questionário, `importedScore` e `sector`.
 
 - **Prós:** um clique ("Importar da AUVP") ou cron; determinístico e testável (regras puras em `src/domain/`); autenticação e expiração já resolvidas.
 - **Contras:** a sessão expira (rodar `npm run auvp:login` de novo); API interna pode mudar sem aviso; perguntas subjetivas precisam continuar manuais.
 
 ### (c) Misto
+
 (b) para o que é objetivo e numérico; (a) ou resposta manual para o subjetivo. A nota importada continua como fallback enquanto o questionário estiver incompleto (regra atual de `evaluateScore`).
 
 ## Autenticação sem guardar senha
@@ -110,30 +114,30 @@ Regras propostas (os limiares vêm do texto de cada pergunta; campos a confirmar
 
 ### Ações (`stocks`)
 
-| Critério | Fonte | Regra "sim" | Automático? |
-|---|---|---|---|
-| ROE | `/api/balance` (ROE anual) | ROE > 5% na maioria dos últimos 5 anos | Sim |
-| CAGR | `/api/dres` (receita e lucro) | CAGR 5 anos de receita **ou** lucro > 5% | Sim |
-| DIVIDENDOS | `/api/dividends` | Pagou proventos em ≥ 4 dos últimos 5 anos | Sim |
-| TECNOLOGIA E PESQUISA | — | Subjetivo (setor obsoleto = não) | Não |
-| TEMPO DE MERCADO | `/api/codes` (fundação), se existir | Fundada há > 30 anos | Talvez (fallback manual) |
-| VANTAGENS COMPETITIVAS | — | Subjetivo (líder do setor) | Não |
-| PERENIDADE | `sector` | Tabela própria de setores centenários | Semi (tabela no app) |
-| TAMANHO | `/api/codes` (valor de mercado) | Valor de mercado acima de um corte de blue chip (ex. R$ 10 bi) | Sim |
-| GOVERNANÇA | — | Subjetivo (qualidade da gestão) | Não |
-| INDEPENDÊNCIA | `/api/codes` (controle) | Sem controle estatal | Parcial |
-| POUCO ENDIVIDADA | `/api/balance` | Dív. líquida/EBITDA < 2 nos últimos 5 anos | Sim |
+| Critério               | Fonte                               | Regra "sim"                                                    | Automático?              |
+| ---------------------- | ----------------------------------- | -------------------------------------------------------------- | ------------------------ |
+| ROE                    | `/api/balance` (ROE anual)          | ROE > 5% na maioria dos últimos 5 anos                         | Sim                      |
+| CAGR                   | `/api/dres` (receita e lucro)       | CAGR 5 anos de receita **ou** lucro > 5%                       | Sim                      |
+| DIVIDENDOS             | `/api/dividends`                    | Pagou proventos em ≥ 4 dos últimos 5 anos                      | Sim                      |
+| TECNOLOGIA E PESQUISA  | —                                   | Subjetivo (setor obsoleto = não)                               | Não                      |
+| TEMPO DE MERCADO       | `/api/codes` (fundação), se existir | Fundada há > 30 anos                                           | Talvez (fallback manual) |
+| VANTAGENS COMPETITIVAS | —                                   | Subjetivo (líder do setor)                                     | Não                      |
+| PERENIDADE             | `sector`                            | Tabela própria de setores centenários                          | Semi (tabela no app)     |
+| TAMANHO                | `/api/codes` (valor de mercado)     | Valor de mercado acima de um corte de blue chip (ex. R$ 10 bi) | Sim                      |
+| GOVERNANÇA             | —                                   | Subjetivo (qualidade da gestão)                                | Não                      |
+| INDEPENDÊNCIA          | `/api/codes` (controle)             | Sem controle estatal                                           | Parcial                  |
+| POUCO ENDIVIDADA       | `/api/balance`                      | Dív. líquida/EBITDA < 2 nos últimos 5 anos                     | Sim                      |
 
 ### FIIs (`real_estate`)
 
-| Critério | Fonte | Regra "sim" | Automático? |
-|---|---|---|---|
-| Localização | — | Subjetivo | Não |
-| Propriedades | — | Subjetivo | Não |
-| P/VP | `/api/fii-summary` | P/VP < 1 (> 1,5 sinaliza descarte) | Sim |
-| Dividendos | `/api/dividends` | Distribuição mensal consistente há > 4 anos | Sim |
-| Dependência | `/api/fii-summary` (imóveis/inquilinos) | Mais de um imóvel e de um inquilino relevante | Parcial |
-| Setor | `/api/fii-summary` + média do segmento | Yield ≥ média do segmento | Sim (média calculada) |
+| Critério     | Fonte                                   | Regra "sim"                                   | Automático?           |
+| ------------ | --------------------------------------- | --------------------------------------------- | --------------------- |
+| Localização  | —                                       | Subjetivo                                     | Não                   |
+| Propriedades | —                                       | Subjetivo                                     | Não                   |
+| P/VP         | `/api/fii-summary`                      | P/VP < 1 (> 1,5 sinaliza descarte)            | Sim                   |
+| Dividendos   | `/api/dividends`                        | Distribuição mensal consistente há > 4 anos   | Sim                   |
+| Dependência  | `/api/fii-summary` (imóveis/inquilinos) | Mais de um imóvel e de um inquilino relevante | Parcial               |
+| Setor        | `/api/fii-summary` + média do segmento  | Yield ≥ média do segmento                     | Sim (média calculada) |
 
 ### Outros campos
 
@@ -160,14 +164,14 @@ src/features/questionnaire/   botão "Importar da AUVP" (por ativo e "todos pend
 
 ## Esforço estimado
 
-| Etapa | Esforço |
-|---|---|
-| Capturar fixtures reais e validar campos (zod) | 0,5 dia |
-| Orquestração sobre o cliente existente (lote, rate limit, erros) | 0,5 dia |
-| Regras de mapeamento + testes | 1–1,5 dia |
-| UI de importação com prévia | 1 dia |
-| Migração (`answers.source`, snapshots) e e2e com fixtures | 0,5–1 dia |
-| **Total** | **~3,5–4,5 dias** |
+| Etapa                                                            | Esforço           |
+| ---------------------------------------------------------------- | ----------------- |
+| Capturar fixtures reais e validar campos (zod)                   | 0,5 dia           |
+| Orquestração sobre o cliente existente (lote, rate limit, erros) | 0,5 dia           |
+| Regras de mapeamento + testes                                    | 1–1,5 dia         |
+| UI de importação com prévia                                      | 1 dia             |
+| Migração (`answers.source`, snapshots) e e2e com fixtures        | 0,5–1 dia         |
+| **Total**                                                        | **~3,5–4,5 dias** |
 
 ## Alternativas públicas (se a API mudar ou sumir)
 

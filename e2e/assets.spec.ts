@@ -37,7 +37,9 @@ test("creates, edits (class and tag) and deletes a B3 asset", async ({ page, db 
 
   await expect(page).toHaveURL(/\/ativos$/);
   await expect(national.getByRole("link", { name: "EGIE3" })).toBeHidden();
-  const moved = page.getByRole("region", { name: "Renda Fixa", exact: true }).getByRole("link", { name: "EGIE3" });
+  const moved = page
+    .getByRole("region", { name: "Renda Fixa", exact: true })
+    .getByRole("link", { name: "EGIE3" });
   await expect(moved).toContainText("Energia");
 
   const stored = await db.query.assets.findFirst({ where: (a, { eq }) => eq(a.ticker, "EGIE3") });
@@ -50,7 +52,9 @@ test("creates, edits (class and tag) and deletes a B3 asset", async ({ page, db 
   await expect(page.getByRole("link", { name: "EGIE3" })).toBeHidden();
 });
 
-test("form rejects a fractional B3 quantity, a Manual asset without value and a duplicate ticker", async ({ page }) => {
+test("form rejects a fractional B3 quantity, a Manual asset without value and a duplicate ticker", async ({
+  page,
+}) => {
   await page.goto("/ativos/novo");
   await page.getByLabel("Ticker").fill("TEST3");
   await page.getByLabel("Tipo").fill("Ação BR");
@@ -73,9 +77,14 @@ test("form rejects a fractional B3 quantity, a Manual asset without value and a 
   await expect(page).toHaveURL(/\/ativos\/novo$/);
 });
 
-test("shows sector/exposure chips and AUVP links; picks sector and exposure from a dropdown", async ({ page, db }) => {
+test("shows sector/exposure chips and AUVP links; picks sector and exposure from a dropdown", async ({
+  page,
+  db,
+}) => {
   await page.goto("/ativos");
-  const wege = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "WEGE3" }) });
+  const wege = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "WEGE3" }) });
   await expect(wege).toContainText("Indústria");
   await expect(wege.getByRole("link", { name: "AUVP Analítica" })).toHaveAttribute(
     "href",
@@ -83,7 +92,9 @@ test("shows sector/exposure chips and AUVP links; picks sector and exposure from
   );
   const fxi = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "FXI" }) });
   await expect(fxi).toContainText("China");
-  const btc = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "BTC", exact: true }) });
+  const btc = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "BTC", exact: true }) });
   await expect(btc.getByTestId("auvp-link")).toHaveCount(0);
 
   await page.getByRole("link", { name: "MGLU3" }).click();

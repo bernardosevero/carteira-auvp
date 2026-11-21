@@ -15,7 +15,12 @@ const STATUS_BY_CODE: Record<AuvpError["code"], number> = {
 export function errorResponse(error: unknown): Response {
   if (!(error instanceof AuvpError)) throw error;
   return Response.json(
-    { error: error.code, message: error.message, upstreamStatus: error.status, upstreamBody: error.body },
+    {
+      error: error.code,
+      message: error.message,
+      upstreamStatus: error.status,
+      upstreamBody: error.body,
+    },
     { status: STATUS_BY_CODE[error.code] },
   );
 }

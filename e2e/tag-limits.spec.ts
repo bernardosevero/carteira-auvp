@@ -5,12 +5,15 @@ import { expect, test } from "./fixtures";
 // Limits per tag (#27). The seed caps exposure "Ouro" at 5%; IAU holds ~3,3% of it.
 
 const brl = (text: string) => Number(text.replace(/[^\d,]/g, "").replace(",", "."));
-const limitsSection = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Limites por tag" });
+const limitsSection = (page: import("@playwright/test").Page) =>
+  page.getByRole("region", { name: "Limites por tag" });
 
 test("creates, edits and removes a tag limit on /classes", async ({ page, db }) => {
   await page.goto("/classes");
   const section = limitsSection(page);
-  await expect(section.getByRole("listitem", { name: "Ouro (Exposição)" })).toContainText("máx. 5%");
+  await expect(section.getByRole("listitem", { name: "Ouro (Exposição)" })).toContainText(
+    "máx. 5%",
+  );
 
   await section.getByRole("button", { name: "Novo limite" }).click();
   let dialog = page.getByRole("dialog");
@@ -42,7 +45,9 @@ test("creates, edits and removes a tag limit on /classes", async ({ page, db }) 
   // The open dialog hides the row from the accessibility tree, so wait for it to close first.
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(row).toBeHidden();
-  await expect.poll(() => db.select().from(tagLimits).where(eq(tagLimits.value, "Bancos"))).toEqual([]);
+  await expect
+    .poll(() => db.select().from(tagLimits).where(eq(tagLimits.value, "Bancos")))
+    .toEqual([]);
 });
 
 test("rejects a second limit for the same value and an empty limit", async ({ page }) => {
@@ -59,7 +64,10 @@ test("rejects a second limit for the same value and an empty limit", async ({ pa
   await expect(page.getByText("Já existe um limite para esse valor")).toBeVisible();
 });
 
-test("Ouro above its limit: /aporte skips IAU, warns, and buys other international assets", async ({ page, db }) => {
+test("Ouro above its limit: /aporte skips IAU, warns, and buys other international assets", async ({
+  page,
+  db,
+}) => {
   // These cases are about the cap alone: no minimum purchase (#38) in the way.
   await db.update(classes).set({ minPurchase: null });
   // IAU holds ~3,4%; a 2% cap puts Ouro above it.
@@ -74,11 +82,15 @@ test("Ouro above its limit: /aporte skips IAU, warns, and buys other internation
   await expect(limit).toHaveAttribute("data-over", "true");
 
   await page.goto("/aporte?valor=2.500");
-  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(/Ouro está em [\d,]+%, limite 2%/);
+  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(
+    /Ouro está em [\d,]+%, limite 2%/,
+  );
   const purchases = page.getByRole("list", { name: "Compras" });
   await expect(purchases.getByRole("listitem").first()).toBeVisible();
   await expect(purchases.getByRole("listitem", { name: "IAU" })).toHaveCount(0);
-  await expect(purchases.getByRole("listitem").filter({ hasText: "Ações Internacionais" }).first()).toBeVisible();
+  await expect(
+    purchases.getByRole("listitem").filter({ hasText: "Ações Internacionais" }).first(),
+  ).toBeVisible();
 });
 
 test("IAU just below its limit: the suggested purchase stops at the cap", async ({ page, db }) => {
@@ -96,7 +108,9 @@ test("IAU just below its limit: the suggested purchase stops at the cap", async 
   const goldValue = brl((await goldRow.getByTestId("tag-value").textContent())!);
 
   await page.goto("/aporte?valor=2.500");
-  await expect(page.getByRole("list", { name: "Avisos" })).toContainText("Ouro chegou ao limite de 3,5%");
+  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(
+    "Ouro chegou ao limite de 3,5%",
+  );
   const iau = page.getByRole("list", { name: "Compras" }).getByRole("listitem", { name: "IAU" });
   const bought = Number(await iau.getAttribute("data-value"));
   const invested = brl((await page.getByTestId("invested").textContent())!);
@@ -104,5 +118,7 @@ test("IAU just below its limit: the suggested purchase stops at the cap", async 
   // Displayed values are rounded to cents.
   expect((goldValue + bought) / (total + invested)).toBeLessThanOrEqual(0.035 + 1e-5);
   // What did not fit went to the other international assets.
-  await expect(page.getByRole("list", { name: "Compras" }).getByRole("listitem", { name: "VOO" })).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Compras" }).getByRole("listitem", { name: "VOO" }),
+  ).toBeVisible();
 });

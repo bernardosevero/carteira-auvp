@@ -5,10 +5,23 @@ import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { TagField, TagLimit } from "@/domain/types";
 import { createTagLimit, updateTagLimit } from "./actions";
 import {
@@ -42,9 +55,10 @@ export function TagLimitFormDialog({
   });
   const field = useWatch({ control: form.control, name: "field" });
   // Keep the stored value selectable even if no asset uses it anymore.
-  const options = limit && limit.field === field && !values[field].includes(limit.value)
-    ? [limit.value, ...values[field]]
-    : values[field];
+  const options =
+    limit && limit.field === field && !values[field].includes(limit.value)
+      ? [limit.value, ...values[field]]
+      : values[field];
 
   const onSubmit = form.handleSubmit(() => {
     const raw = form.getValues();
@@ -108,9 +122,21 @@ export function TagLimitFormDialog({
               render={({ field: f, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="limit-value">Valor</FieldLabel>
-                  <Select value={f.value} onValueChange={f.onChange} disabled={options.length === 0}>
-                    <SelectTrigger id="limit-value" className="w-full" aria-invalid={fieldState.invalid}>
-                      <SelectValue placeholder={options.length === 0 ? "Nenhum ativo usa esse campo" : "Escolha"} />
+                  <Select
+                    value={f.value}
+                    onValueChange={f.onChange}
+                    disabled={options.length === 0}
+                  >
+                    <SelectTrigger
+                      id="limit-value"
+                      className="w-full"
+                      aria-invalid={fieldState.invalid}
+                    >
+                      <SelectValue
+                        placeholder={
+                          options.length === 0 ? "Nenhum ativo usa esse campo" : "Escolha"
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {options.map((value) => (
@@ -130,8 +156,15 @@ export function TagLimitFormDialog({
               render={({ field: f, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="limit-max">Limite (% do patrimônio)</FieldLabel>
-                  <Input id="limit-max" inputMode="decimal" {...f} aria-invalid={fieldState.invalid} />
-                  <FieldDescription>Ao atingir o limite, o aporte deixa de comprar ativos com esse valor.</FieldDescription>
+                  <Input
+                    id="limit-max"
+                    inputMode="decimal"
+                    {...f}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldDescription>
+                    Ao atingir o limite, o aporte deixa de comprar ativos com esse valor.
+                  </FieldDescription>
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}

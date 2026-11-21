@@ -10,16 +10,24 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const targetPctSchema = z
   .string()
   .transform(parseDecimal)
-  .pipe(z.number({ error: "Informe a meta" }).min(0, "Meta entre 0 e 100").max(100, "Meta entre 0 e 100"));
+  .pipe(
+    z
+      .number({ error: "Informe a meta" })
+      .min(0, "Meta entre 0 e 100")
+      .max(100, "Meta entre 0 e 100"),
+  );
 
 /** Minimum purchase (#38) typed in BRL; empty = none. */
 const minPurchaseSchema = z
   .string()
   .transform((s) => (s.trim() === "" ? null : parseDecimal(s)))
-  .pipe(z.number({ error: "Número inválido" }).min(0, "Compra mínima não pode ser negativa").nullable());
+  .pipe(
+    z.number({ error: "Número inválido" }).min(0, "Compra mínima não pode ser negativa").nullable(),
+  );
 
 /** Stored minimum → editable text: 100 → "100", 12.5 → "12,5"; null → "". */
-export const minPurchaseToText = (value: number | null) => (value === null ? "" : String(value).replace(".", ","));
+export const minPurchaseToText = (value: number | null) =>
+  value === null ? "" : String(value).replace(".", ",");
 
 /** 30 → 0.3, rounded to 4 decimals of percent. */
 const pctToFraction = (pct: number) => Math.round(pct * 10_000) / 1_000_000;

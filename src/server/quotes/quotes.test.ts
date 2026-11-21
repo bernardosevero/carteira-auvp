@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Quote } from "@/domain/types";
 import { getQuotesWith, QUOTE_TTL_MS, type QuoteStore } from "./cache";
-import { BRAPI_CONCURRENCY, defaultFetcher, fakeFetcher, liveFetcher, type QuoteRequest } from "./providers";
+import {
+  BRAPI_CONCURRENCY,
+  defaultFetcher,
+  fakeFetcher,
+  liveFetcher,
+  type QuoteRequest,
+} from "./providers";
 
 const NOW = new Date("2026-10-29T12:00:00Z");
 const TOKEN = "segredo-brapi";
@@ -35,14 +41,16 @@ const YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/";
 const COINGECKO = "https://api.coingecko.com/api/v3/simple/price";
 const AWESOME = "https://economia.awesomeapi.com.br/json/last/USD-BRL";
 
-const yahoo = (price: number, currency: string) => json({ chart: { result: [{ meta: { regularMarketPrice: price, currency } }] } });
+const yahoo = (price: number, currency: string) =>
+  json({ chart: { result: [{ meta: { regularMarketPrice: price, currency } }] } });
 
 describe("live providers", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("fetches each provider", async () => {
     const fetchFn = mockFetch({
-      [`${BRAPI}ITSA4`]: () => json({ results: [{ symbol: "ITSA4", regularMarketPrice: 13.39, currency: "BRL" }] }),
+      [`${BRAPI}ITSA4`]: () =>
+        json({ results: [{ symbol: "ITSA4", regularMarketPrice: 13.39, currency: "BRL" }] }),
       [`${YAHOO}VOO`]: () => yahoo(698.58, "USD"),
       [COINGECKO]: () => json({ bitcoin: { brl: 428064 }, ethereum: { brl: 12410.26 } }),
       [AWESOME]: () => json({ USDBRL: { bid: "5.3716" } }),
@@ -65,7 +73,9 @@ describe("live providers", () => {
     });
     // CoinGecko in one batch, in BRL.
     const urls = fetchFn.mock.calls.map(([u]) => String(u));
-    expect(urls.filter((u) => u.startsWith(COINGECKO))).toEqual([`${COINGECKO}?ids=bitcoin,ethereum&vs_currencies=brl`]);
+    expect(urls.filter((u) => u.startsWith(COINGECKO))).toEqual([
+      `${COINGECKO}?ids=bitcoin,ethereum&vs_currencies=brl`,
+    ]);
   });
 
   it("sends the brapi token only in a header, and Yahoo with a User-Agent", async () => {
@@ -73,7 +83,10 @@ describe("live providers", () => {
       [BRAPI]: () => json({ results: [{ regularMarketPrice: 1 }] }),
       [YAHOO]: () => yahoo(1, "USD"),
     });
-    await liveFetcher(fetchFn as typeof fetch, TOKEN)([
+    await liveFetcher(
+      fetchFn as typeof fetch,
+      TOKEN,
+    )([
       { id: "ITSA4", kind: "B3" },
       { id: "VOO", kind: "US" },
     ]);
@@ -100,7 +113,10 @@ describe("live providers", () => {
     const result = await liveFetcher(fetchFn as typeof fetch, TOKEN)([{ id: "ITSA4", kind: "B3" }]);
     expect(result.get("ITSA4")).toBeInstanceOf(Error);
     expect(String(result.get("ITSA4"))).not.toContain(TOKEN);
-    expect(warn.mock.calls.map(([m]) => m)).toEqual(["[quotes] ITSA4: brapi: HTTP 500", "[quotes] ITSA4: yahoo: HTTP 500"]);
+    expect(warn.mock.calls.map(([m]) => m)).toEqual([
+      "[quotes] ITSA4: brapi: HTTP 500",
+      "[quotes] ITSA4: yahoo: HTTP 500",
+    ]);
   });
 
   it(`sends at most ${BRAPI_CONCURRENCY} brapi requests at a time`, async () => {
@@ -113,10 +129,15 @@ describe("live providers", () => {
       return json({ results: [{ regularMarketPrice: 10 }] });
     });
     const tickers = ["ITSA4", "WEGE3", "B3SA3", "BBAS3", "TAEE4", "KLBN4", "SAPR11", "MGLU3"];
-    const result = await liveFetcher(fetchFn as unknown as typeof fetch, TOKEN)(tickers.map((id) => ({ id, kind: "B3" })));
+    const result = await liveFetcher(
+      fetchFn as unknown as typeof fetch,
+      TOKEN,
+    )(tickers.map((id) => ({ id, kind: "B3" })));
     expect(peak).toBe(BRAPI_CONCURRENCY);
     expect(fetchFn).toHaveBeenCalledTimes(tickers.length);
-    expect([...result.values()].every((q) => !(q instanceof Error) && q.provider === "brapi")).toBe(true);
+    expect([...result.values()].every((q) => !(q instanceof Error) && q.provider === "brapi")).toBe(
+      true,
+    );
   });
 
   it("falls back to Yahoo (USDBRL=X) when AwesomeAPI fails", async () => {
@@ -125,28 +146,54 @@ describe("live providers", () => {
       [AWESOME]: () => json({}, 429),
       [`${YAHOO}USDBRL%3DX`]: () => yahoo(5.3849, "BRL"),
     });
-    const result = await liveFetcher(fetchFn as typeof fetch, TOKEN)([{ id: "USDBRL", kind: "FX" }]);
+    const result = await liveFetcher(
+      fetchFn as typeof fetch,
+      TOKEN,
+    )([{ id: "USDBRL", kind: "FX" }]);
     expect(result.get("USDBRL")).toEqual({ price: 5.3849, currency: "BRL", provider: "yahoo" });
   });
 });
 
 describe("getQuotesWith (15-minute cache)", () => {
-  const stored = (id: string, price: number, ageMs: number, status: Quote["status"] = "ok"): Quote => ({
-    id, price, currency: "BRL", provider: "brapi", updatedAt: new Date(NOW.getTime() - ageMs), status,
+  const stored = (
+    id: string,
+    price: number,
+    ageMs: number,
+    status: Quote["status"] = "ok",
+  ): Quote => ({
+    id,
+    price,
+    currency: "BRL",
+    provider: "brapi",
+    updatedAt: new Date(NOW.getTime() - ageMs),
+    status,
   });
   const fixed = (price: number) =>
-    vi.fn(async (reqs: QuoteRequest[]) => new Map(reqs.map((r) => [r.id, { price, currency: "BRL" as const, provider: "fake" }])));
+    vi.fn(
+      async (reqs: QuoteRequest[]) =>
+        new Map(reqs.map((r) => [r.id, { price, currency: "BRL" as const, provider: "fake" }])),
+    );
 
   it("serves fresh quotes from the table and refetches stale or missing ones", async () => {
-    const store = memoryStore([stored("ITSA4", 10, QUOTE_TTL_MS - 1000), stored("WEGE3", 40, QUOTE_TTL_MS + 1000)]);
+    const store = memoryStore([
+      stored("ITSA4", 10, QUOTE_TTL_MS - 1000),
+      stored("WEGE3", 40, QUOTE_TTL_MS + 1000),
+    ]);
     const fetcher = fixed(99);
     const quotes = await getQuotesWith(
       store,
       fetcher,
-      [{ id: "ITSA4", kind: "B3" }, { id: "WEGE3", kind: "B3" }, { id: "B3SA3", kind: "B3" }],
+      [
+        { id: "ITSA4", kind: "B3" },
+        { id: "WEGE3", kind: "B3" },
+        { id: "B3SA3", kind: "B3" },
+      ],
       { now: NOW },
     );
-    expect(fetcher).toHaveBeenCalledWith([{ id: "WEGE3", kind: "B3" }, { id: "B3SA3", kind: "B3" }]);
+    expect(fetcher).toHaveBeenCalledWith([
+      { id: "WEGE3", kind: "B3" },
+      { id: "B3SA3", kind: "B3" },
+    ]);
     expect(quotes.ITSA4.price).toBe(10);
     expect(quotes.WEGE3).toMatchObject({ price: 99, status: "ok", updatedAt: NOW });
     expect(store.rows.get("B3SA3")).toMatchObject({ price: 99, provider: "fake" });
@@ -157,7 +204,10 @@ describe("getQuotesWith (15-minute cache)", () => {
     const fetcher = fixed(11);
     await getQuotesWith(store, fetcher, [{ id: "ITSA4", kind: "B3" }], { now: NOW });
     expect(fetcher).not.toHaveBeenCalled();
-    const quotes = await getQuotesWith(store, fetcher, [{ id: "ITSA4", kind: "B3" }], { now: NOW, force: true });
+    const quotes = await getQuotesWith(store, fetcher, [{ id: "ITSA4", kind: "B3" }], {
+      now: NOW,
+      force: true,
+    });
     expect(fetcher).toHaveBeenCalledOnce();
     expect(quotes.ITSA4.price).toBe(11);
   });
@@ -165,10 +215,20 @@ describe("getQuotesWith (15-minute cache)", () => {
   it("keeps the previous price and records the error when fetching fails", async () => {
     const old = stored("ITSA4", 10, QUOTE_TTL_MS * 2);
     const store = memoryStore([old]);
-    const failing = vi.fn(async (reqs: QuoteRequest[]) => new Map(reqs.map((r) => [r.id, new Error("down")])));
-    const quotes = await getQuotesWith(store, failing, [{ id: "ITSA4", kind: "B3" }, { id: "NOVO3", kind: "B3" }], {
-      now: NOW,
-    });
+    const failing = vi.fn(
+      async (reqs: QuoteRequest[]) => new Map(reqs.map((r) => [r.id, new Error("down")])),
+    );
+    const quotes = await getQuotesWith(
+      store,
+      failing,
+      [
+        { id: "ITSA4", kind: "B3" },
+        { id: "NOVO3", kind: "B3" },
+      ],
+      {
+        now: NOW,
+      },
+    );
     expect(quotes.ITSA4).toEqual({ ...old, status: "error" });
     expect(store.rows.get("ITSA4")).toEqual({ ...old, status: "error" });
     expect(quotes.NOVO3).toBeUndefined();

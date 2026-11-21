@@ -32,11 +32,22 @@ async function storedAnswers(db: SeedDb, ticker: string) {
 }
 
 const STOCK_CRITERIA = [
-  "ROE", "CAGR", "DIVIDENDOS", "TECNOLOGIA E PESQUISA", "TEMPO DE MERCADO", "VANTAGENS COMPETITIVAS",
-  "PERENIDADE", "TAMANHO", "GOVERNANÇA", "INDEPENDÊNCIA", "POUCO ENDIVIDADA",
+  "ROE",
+  "CAGR",
+  "DIVIDENDOS",
+  "TECNOLOGIA E PESQUISA",
+  "TEMPO DE MERCADO",
+  "VANTAGENS COMPETITIVAS",
+  "PERENIDADE",
+  "TAMANHO",
+  "GOVERNANÇA",
+  "INDEPENDÊNCIA",
+  "POUCO ENDIVIDADA",
 ];
 
-test("answering all of ITSA4's questions turns its imported score into Yes − No", async ({ page }) => {
+test("answering all of ITSA4's questions turns its imported score into Yes − No", async ({
+  page,
+}) => {
   await page.goto("/questionario");
   const itsa = page.getByRole("link", { name: "ITSA4" });
   await expect(itsa.getByTestId("score-origin")).toHaveText("importada (não verificada)");
@@ -50,7 +61,10 @@ test("answering all of ITSA4's questions turns its imported score into Yes − N
   await expect(page.getByRole("heading", { name: "ITSA4" })).toBeVisible();
   // 8 yes, 3 no → 5.
   for (const [i, criterion] of STOCK_CRITERIA.entries()) {
-    await page.getByRole("radiogroup", { name: criterion, exact: true }).getByRole("radio", { name: i < 8 ? "Sim" : "Não" }).click();
+    await page
+      .getByRole("radiogroup", { name: criterion, exact: true })
+      .getByRole("radio", { name: i < 8 ? "Sim" : "Não" })
+      .click();
   }
   const summary = page.getByTestId("score-summary");
   await expect(summary.getByTestId("score")).toHaveText("5");
@@ -117,16 +131,23 @@ test("manages questions: add, edit, reorder and delete", async ({ page }) => {
 
   // VNQ now misses one answer and has no imported score → incomplete.
   await page.goto("/questionario?q=real_estate");
-  await expect(page.getByRole("link", { name: "VNQ" }).getByTestId("score-origin")).toHaveText("incompleta");
+  await expect(page.getByRole("link", { name: "VNQ" }).getByTestId("score-origin")).toHaveText(
+    "incompleta",
+  );
 
   await page.goto("/questionario/perguntas?q=real_estate");
   await page.getByRole("button", { name: "Excluir Vacância física" }).click();
-  await expect(page.getByRole("dialog")).toContainText("as notas dos ativos deste questionário vão mudar");
+  await expect(page.getByRole("dialog")).toContainText(
+    "as notas dos ativos deste questionário vão mudar",
+  );
   await page.getByRole("dialog").getByRole("button", { name: "Excluir" }).click();
   await expect(items(page)).toHaveCount(6);
 });
 
-test("WEGE3: AUVP preview with evidence, saves only on confirm and keeps a manual answer unless ticked", async ({ page, db }) => {
+test("WEGE3: AUVP preview with evidence, saves only on confirm and keeps a manual answer unless ticked", async ({
+  page,
+  db,
+}) => {
   await setAuvpSession(db, "valid");
   const { asset } = await storedAnswers(db, "WEGE3");
   const roe = await db.query.questions.findFirst({
@@ -160,14 +181,15 @@ test("WEGE3: AUVP preview with evidence, saves only on confirm and keeps a manua
     TAMANHO: "yes",
     "POUCO ENDIVIDADA": "yes",
   });
-  await expect(page.getByRole("radiogroup", { name: "CAGR", exact: true }).getByRole("radio", { name: "Sim" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await expect(
+    page.getByRole("radiogroup", { name: "CAGR", exact: true }).getByRole("radio", { name: "Sim" }),
+  ).toHaveAttribute("aria-checked", "true");
 
   // Ticking the manual row is the only way to replace it.
   await page.getByRole("button", { name: "Sugerir pela AUVP" }).click();
-  await expect(dialog.getByRole("listitem", { name: "CAGR" })).toContainText("igual à resposta atual");
+  await expect(dialog.getByRole("listitem", { name: "CAGR" })).toContainText(
+    "igual à resposta atual",
+  );
   await dialog.getByRole("checkbox", { name: "Gravar ROE" }).check();
   await dialog.getByRole("button", { name: "Gravar 1 resposta" }).click();
   await expect(page.getByText("1 resposta gravada")).toBeVisible();
@@ -191,10 +213,14 @@ test("bulk AUVP suggestion for the incomplete FIIs", async ({ page, db }) => {
   const dialog = page.getByRole("dialog", { name: "Sugestões da AUVP" });
   const hglg = dialog.getByRole("region", { name: "HGLG11" });
   await expect(hglg.getByRole("listitem")).toHaveCount(2);
-  await expect(hglg.getByRole("listitem", { name: "HGLG11 P/VP" }).getByTestId("evidence")).toHaveText("P/VP 0,89 (2026) < 1");
+  await expect(
+    hglg.getByRole("listitem", { name: "HGLG11 P/VP" }).getByTestId("evidence"),
+  ).toHaveText("P/VP 0,89 (2026) < 1");
   // VNQ is fully answered → not in the preview; the fixtures only know HGLG11.
   await expect(dialog.getByRole("region", { name: "VNQ" })).toHaveCount(0);
-  await expect(dialog.getByRole("region", { name: "KNRI11" })).toContainText("A AUVP não encontrou este ativo.");
+  await expect(dialog.getByRole("region", { name: "KNRI11" })).toContainText(
+    "A AUVP não encontrou este ativo.",
+  );
 
   await dialog.getByRole("button", { name: "Gravar 2 respostas" }).click();
   await expect(page.getByText("2 respostas gravadas")).toBeVisible();
@@ -206,12 +232,16 @@ test("AUVP session errors show the login instruction", async ({ page, db }) => {
   await setAuvpSession(db, "expired");
   await page.goto(`/questionario/${asset.id}`);
   await page.getByRole("button", { name: "Sugerir pela AUVP" }).click();
-  await expect(page.getByText("Sessão da AUVP expirou. Rode `npm run auvp:login` e tente de novo.")).toBeVisible();
+  await expect(
+    page.getByText("Sessão da AUVP expirou. Rode `npm run auvp:login` e tente de novo."),
+  ).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await setAuvpSession(db, "none");
   await page.goto("/questionario");
   await page.getByRole("button", { name: "Sugerir para todos os incompletos" }).click();
-  await expect(page.getByText("AUVP Analítica não conectada. Rode `npm run auvp:login` e tente de novo.")).toBeVisible();
+  await expect(
+    page.getByText("AUVP Analítica não conectada. Rode `npm run auvp:login` e tente de novo."),
+  ).toBeVisible();
   expect((await storedAnswers(db, "WEGE3")).answers).toEqual({});
 });

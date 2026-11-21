@@ -50,7 +50,10 @@ test("assets show tags, quantity (not for Manual) and the AUVP link", async ({ p
   await national.locator("summary").click();
   const wege = national.getByRole("listitem", { name: "WEGE3" });
   await expect(wege).toContainText("Indústria");
-  await expect(wege.getByRole("link", { name: "AUVP Analítica" })).toHaveAttribute("target", "_blank");
+  await expect(wege.getByRole("link", { name: "AUVP Analítica" })).toHaveAttribute(
+    "target",
+    "_blank",
+  );
 
   const fixed = page.getByRole("listitem", { name: "Renda Fixa", exact: true });
   await fixed.locator("summary").click();
@@ -63,7 +66,10 @@ test("assets show tags, quantity (not for Manual) and the AUVP link", async ({ p
 test("each class has its color on the bar and in the Carteira legend", async ({ page }) => {
   await page.goto("/");
   const national = page.getByRole("listitem", { name: "Ações Nacionais" });
-  await expect(national.getByTestId("class-bar")).toHaveCSS("background-color", "rgb(14, 163, 131)");
+  await expect(national.getByTestId("class-bar")).toHaveCSS(
+    "background-color",
+    "rgb(14, 163, 131)",
+  );
   const legend = page.getByRole("region", { name: "Carteira" });
   await expect(legend).toContainText("Ações Nacionais");
   await expect(legend).not.toContainText("Renda Fixa Internacional"); // 0% today
@@ -84,9 +90,15 @@ test("tag groups start collapsed and each value lists its assets", async ({ page
   // The US funds share "EUA"; the free tag says which one is S&P 500 (#35).
   const us = exposure.getByRole("listitem", { name: "EUA", exact: true });
   await us.locator("summary").click();
-  await expect(us.getByRole("listitem", { name: "VOO" }).getByTestId("asset-tag")).toHaveText("S&P 500");
-  await expect(us.getByRole("listitem", { name: "IVVB11" }).getByTestId("asset-tag")).toHaveText("S&P 500");
-  await expect(us.getByRole("listitem", { name: "SPHQ" }).getByTestId("asset-tag")).toHaveText("Qualidade");
+  await expect(us.getByRole("listitem", { name: "VOO" }).getByTestId("asset-tag")).toHaveText(
+    "S&P 500",
+  );
+  await expect(us.getByRole("listitem", { name: "IVVB11" }).getByTestId("asset-tag")).toHaveText(
+    "S&P 500",
+  );
+  await expect(us.getByRole("listitem", { name: "SPHQ" }).getByTestId("asset-tag")).toHaveText(
+    "Qualidade",
+  );
   await expect(exposure.getByRole("listitem", { name: "S&P 500 (EUA)" })).toHaveCount(0);
 
   const tags = page.getByRole("region", { name: "Tags" });

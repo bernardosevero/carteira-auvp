@@ -40,7 +40,9 @@ function QuestionDialog({
     event.preventDefault();
     startTransition(async () => {
       const input = { criterion, text };
-      const result = question ? await updateQuestion(question.id, input) : await createQuestion(questionnaire, input);
+      const result = question
+        ? await updateQuestion(question.id, input)
+        : await createQuestion(questionnaire, input);
       if (!result.ok) return void toast.error(result.error);
       toast.success(question ? "Pergunta atualizada" : "Pergunta adicionada");
       setOpen(false);
@@ -67,7 +69,12 @@ function QuestionDialog({
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="question-criterion">Critério</FieldLabel>
-              <Input id="question-criterion" value={criterion} onChange={(e) => setCriterion(e.target.value)} required />
+              <Input
+                id="question-criterion"
+                value={criterion}
+                onChange={(e) => setCriterion(e.target.value)}
+                required
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="question-text">Pergunta</FieldLabel>
@@ -105,7 +112,8 @@ function DeleteQuestionButton({ question }: { question: Question }) {
         <DialogHeader>
           <DialogTitle>Excluir “{question.criterion}”?</DialogTitle>
           <DialogDescription>
-            As respostas a esta pergunta serão apagadas e as notas dos ativos deste questionário vão mudar.
+            As respostas a esta pergunta serão apagadas e as notas dos ativos deste questionário vão
+            mudar.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -130,7 +138,13 @@ function DeleteQuestionButton({ question }: { question: Question }) {
   );
 }
 
-export function QuestionManager({ questionnaire, questions }: { questionnaire: Questionnaire; questions: Question[] }) {
+export function QuestionManager({
+  questionnaire,
+  questions,
+}: {
+  questionnaire: Questionnaire;
+  questions: Question[];
+}) {
   const [pending, startTransition] = useTransition();
   const run = (action: () => Promise<ActionResult>) =>
     startTransition(async () => {
@@ -153,8 +167,16 @@ export function QuestionManager({ questionnaire, questions }: { questionnaire: Q
       </div>
       <nav className="flex gap-2" aria-label="Questionários">
         {QUESTIONNAIRE_TABS.map((t) => (
-          <Button key={t.value} asChild size="sm" variant={t.value === questionnaire ? "default" : "outline"}>
-            <Link href={`/questionario/perguntas?q=${t.value}`} aria-current={t.value === questionnaire ? "page" : undefined}>
+          <Button
+            key={t.value}
+            asChild
+            size="sm"
+            variant={t.value === questionnaire ? "default" : "outline"}
+          >
+            <Link
+              href={`/questionario/perguntas?q=${t.value}`}
+              aria-current={t.value === questionnaire ? "page" : undefined}
+            >
               {t.label}
             </Link>
           </Button>

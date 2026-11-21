@@ -8,7 +8,12 @@ import { E2E_DATABASE_URL } from "./env";
 export default async function globalSetup() {
   const url = new URL(E2E_DATABASE_URL);
   const dbName = url.pathname.slice(1);
-  const admin = postgres({ ...connectionOptions(url), database: "postgres", max: 1, onnotice: () => {} });
+  const admin = postgres({
+    ...connectionOptions(url),
+    database: "postgres",
+    max: 1,
+    onnotice: () => {},
+  });
   try {
     const [exists] = await admin`select 1 from pg_database where datname = ${dbName}`;
     if (!exists) await admin.unsafe(`create database "${dbName}"`);

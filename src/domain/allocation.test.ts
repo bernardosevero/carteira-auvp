@@ -3,14 +3,30 @@ import { evaluatePortfolio } from "./allocation";
 import { makeAsset, makeClass, makeInput, makeQuote } from "./test-helpers";
 
 describe("evaluatePortfolio", () => {
-  const stocks = makeClass({ name: "Ações", target: 0.6, mode: "questionnaire", questionnaire: "stocks" });
+  const stocks = makeClass({
+    name: "Ações",
+    target: 0.6,
+    mode: "questionnaire",
+    questionnaire: "stocks",
+  });
   const fixed = makeClass({ name: "Renda Fixa", target: 0.4 });
 
   const itsa = makeAsset({ ticker: "ITSA4", classId: stocks.id, quantity: 100, importedScore: 9 });
   const mglu = makeAsset({ ticker: "BBDC4", classId: stocks.id, quantity: 10, importedScore: -3 });
-  const voo = makeAsset({ ticker: "VOO", classId: stocks.id, source: "US", currency: "USD", quantity: 0.5 });
+  const voo = makeAsset({
+    ticker: "VOO",
+    classId: stocks.id,
+    source: "US",
+    currency: "USD",
+    quantity: 0.5,
+  });
   const lca = makeAsset({
-    ticker: "LCA", classId: fixed.id, source: "Manual", quoteId: null, manualValue: 1000, manualWeight: 0,
+    ticker: "LCA",
+    classId: fixed.id,
+    source: "Manual",
+    quoteId: null,
+    manualValue: 1000,
+    manualWeight: 0,
     acceptsContribution: false,
   });
   const aupo = makeAsset({ ticker: "AUPO11", classId: fixed.id, quantity: 10, manualWeight: 100 });
@@ -40,10 +56,20 @@ describe("evaluatePortfolio", () => {
   });
 
   it("computes scores and effective weights", () => {
-    expect(byTicker.ITSA4).toMatchObject({ score: 9, scoreOrigin: "imported", weight: 9, eligible: true });
+    expect(byTicker.ITSA4).toMatchObject({
+      score: 9,
+      scoreOrigin: "imported",
+      weight: 9,
+      eligible: true,
+    });
     expect(byTicker.BBDC4).toMatchObject({ score: -3, weight: 0, eligible: false });
     expect(byTicker.VOO).toMatchObject({ score: 5, scoreOrigin: "answers", missing: 0, weight: 5 });
-    expect(byTicker.LCA).toMatchObject({ score: null, scoreOrigin: null, weight: 0, eligible: false });
+    expect(byTicker.LCA).toMatchObject({
+      score: null,
+      scoreOrigin: null,
+      weight: 0,
+      eligible: false,
+    });
     expect(byTicker.AUPO11).toMatchObject({ weight: 100, eligible: true });
   });
 
@@ -65,19 +91,45 @@ describe("evaluatePortfolio", () => {
   });
 
   it("ignores weight when the asset does not accept contributions", () => {
-    const blocked = makeAsset({ ticker: "X", classId: stocks.id, importedScore: 8, acceptsContribution: false });
+    const blocked = makeAsset({
+      ticker: "X",
+      classId: stocks.id,
+      importedScore: 8,
+      acceptsContribution: false,
+    });
     const r = evaluatePortfolio(makeInput({ classes: [stocks], assets: [blocked] }));
     expect(r.assets[0]).toMatchObject({ score: 8, weight: 0, eligible: false });
   });
 
   it("handles missing class, quote and exchange rate", () => {
     const orphan = makeAsset({ ticker: "ORF", classId: null });
-    const usd = makeAsset({ ticker: "VEA", classId: stocks.id, source: "US", currency: "USD", quantity: 1 });
+    const usd = makeAsset({
+      ticker: "VEA",
+      classId: stocks.id,
+      source: "US",
+      currency: "USD",
+      quantity: 1,
+    });
     const r = evaluatePortfolio(
-      makeInput({ classes: [stocks], assets: [orphan, usd], quotes: { VEA: makeQuote("VEA", 10, "USD") }, usdBrl: null }),
+      makeInput({
+        classes: [stocks],
+        assets: [orphan, usd],
+        quotes: { VEA: makeQuote("VEA", 10, "USD") },
+        usdBrl: null,
+      }),
     );
-    expect(r.assets[0]).toMatchObject({ assetClass: null, weight: 0, valueBRL: null, scoreOrigin: null });
-    expect(r.assets[1]).toMatchObject({ priceBRL: null, valueBRL: null, scoreOrigin: "incomplete", missing: 11 });
+    expect(r.assets[0]).toMatchObject({
+      assetClass: null,
+      weight: 0,
+      valueBRL: null,
+      scoreOrigin: null,
+    });
+    expect(r.assets[1]).toMatchObject({
+      priceBRL: null,
+      valueBRL: null,
+      scoreOrigin: "incomplete",
+      missing: 11,
+    });
     expect(r.totalValue).toBe(0);
   });
 });

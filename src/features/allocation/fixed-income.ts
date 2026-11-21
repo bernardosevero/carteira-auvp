@@ -52,7 +52,11 @@ export interface MaturityGroup {
  * The class's assets grouped by maturity bucket, nearest first, each sorted by maturity date.
  * Empty when no asset has a maturity, so classes without bonds keep their flat list.
  */
-export function groupByMaturity(assets: EvaluatedAsset[], classValue: number, today: string): MaturityGroup[] {
+export function groupByMaturity(
+  assets: EvaluatedAsset[],
+  classValue: number,
+  today: string,
+): MaturityGroup[] {
   if (!assets.some((a) => a.asset.maturityDate)) return [];
   const keys = [...MATURITY_BUCKETS, "none"] as const;
   return keys

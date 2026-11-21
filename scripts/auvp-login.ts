@@ -14,7 +14,8 @@ import { MODULES, type CredentialModule } from "../src/server/auvp/modules";
 // Usage: npm run auvp:login [-- finance analytics community portfolio]
 // Needs DATABASE_URL (the same database as the app) and AUVP_SECRET_KEY (the same key as Vercel).
 
-const PROFILE_DIR = process.env.AUVP_PROFILE_DIR ?? join(homedir(), ".carteira-auvp", "auvp-profile");
+const PROFILE_DIR =
+  process.env.AUVP_PROFILE_DIR ?? join(homedir(), ".carteira-auvp", "auvp-profile");
 const LOGIN_TIMEOUT_MS = 5 * 60_000;
 
 type Captured = { secret: string; expiresAt: Date | null };
@@ -27,7 +28,11 @@ const SITES: Record<CredentialModule, string> = {
 };
 
 /** Polls until `read` returns something or the time is up (the user may be typing the password). */
-async function waitFor<T>(page: Page, read: () => Promise<T | undefined>, timeoutMs: number): Promise<T | undefined> {
+async function waitFor<T>(
+  page: Page,
+  read: () => Promise<T | undefined>,
+  timeoutMs: number,
+): Promise<T | undefined> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline && !page.isClosed()) {
     const value = await read().catch(() => undefined);
@@ -45,9 +50,14 @@ async function cookieHeader(context: BrowserContext, url: string) {
   return { header, expiresAt: expiries.length ? new Date(Math.min(...expiries)) : null };
 }
 
-const CAPTURE: Record<CredentialModule, (context: BrowserContext, page: Page) => Promise<Captured | undefined>> = {
+const CAPTURE: Record<
+  CredentialModule,
+  (context: BrowserContext, page: Page) => Promise<Captured | undefined>
+> = {
   finance: async (context) => {
-    const token = (await context.cookies(SITES.finance)).find((c) => c.name === "accessToken")?.value;
+    const token = (await context.cookies(SITES.finance)).find(
+      (c) => c.name === "accessToken",
+    )?.value;
     return token ? { secret: token, expiresAt: jwtExpiry(token) } : undefined;
   },
   analytics: async (context) => {
@@ -75,7 +85,10 @@ async function main() {
 
   const client = postgres(process.env.DATABASE_URL, { max: 1 });
   const store = dbCredentialStore(drizzle(client, { casing: "snake_case" }));
-  const context = await chromium.launchPersistentContext(PROFILE_DIR, { headless: false, viewport: null });
+  const context = await chromium.launchPersistentContext(PROFILE_DIR, {
+    headless: false,
+    viewport: null,
+  });
   const page = context.pages()[0] ?? (await context.newPage());
   const results: string[] = [];
 
@@ -89,8 +102,15 @@ async function main() {
         results.push(`✗ ${label}: sessão não encontrada (tempo esgotado)`);
         continue;
       }
-      await store.save({ module: target, ciphertext: encryptSecret(captured.secret, key), expiresAt: captured.expiresAt, updatedAt: new Date() });
-      const until = captured.expiresAt ? ` (expira ${captured.expiresAt.toLocaleString("pt-BR")})` : "";
+      await store.save({
+        module: target,
+        ciphertext: encryptSecret(captured.secret, key),
+        expiresAt: captured.expiresAt,
+        updatedAt: new Date(),
+      });
+      const until = captured.expiresAt
+        ? ` (expira ${captured.expiresAt.toLocaleString("pt-BR")})`
+        : "";
       results.push(`✓ ${label}: sessão salva${until}`);
     }
   } finally {

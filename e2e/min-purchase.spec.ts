@@ -23,7 +23,10 @@ async function tickersOf(db: SeedDb, className: string) {
   return new Set(rows.map((r) => r.ticker));
 }
 
-test("a class minimum set on /classes keeps every purchase of the class at or above it", async ({ page, db }) => {
+test("a class minimum set on /classes keeps every purchase of the class at or above it", async ({
+  page,
+  db,
+}) => {
   await page.goto("/classes");
   await page.getByRole("button", { name: "Editar Ações Internacionais" }).click();
   const dialog = page.getByRole("dialog");
@@ -34,8 +37,12 @@ test("a class minimum set on /classes keeps every purchase of the class at or ab
   await dialog.getByLabel("Compra mínima (R$)").fill("300");
   await dialog.getByRole("button", { name: "Salvar" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("listitem", { name: "Ações Internacionais" })).toContainText(/compra mín\. R\$\s300,00/);
-  const stored = await db.query.classes.findFirst({ where: (c, { eq }) => eq(c.name, "Ações Internacionais") });
+  await expect(page.getByRole("listitem", { name: "Ações Internacionais" })).toContainText(
+    /compra mín\. R\$\s300,00/,
+  );
+  const stored = await db.query.classes.findFirst({
+    where: (c, { eq }) => eq(c.name, "Ações Internacionais"),
+  });
   expect(stored?.minPurchase).toBe(300);
 
   await page.goto("/aporte?valor=2500");
@@ -47,10 +54,14 @@ test("a class minimum set on /classes keeps every purchase of the class at or ab
     ...(await tickersOf(db, "Fundos Imobiliários")),
     ...(await tickersOf(db, "REITs")),
   ]);
-  for (const r of rows.filter((r) => international.has(r.ticker))) expect(r.value).toBeGreaterThanOrEqual(300);
-  for (const r of rows.filter((r) => equity.has(r.ticker))) expect(r.value).toBeGreaterThanOrEqual(100);
+  for (const r of rows.filter((r) => international.has(r.ticker)))
+    expect(r.value).toBeGreaterThanOrEqual(300);
+  for (const r of rows.filter((r) => equity.has(r.ticker)))
+    expect(r.value).toBeGreaterThanOrEqual(100);
   expect(rows.reduce((sum, r) => sum + r.value, 0)).toBeGreaterThan(2400);
-  await expect(page.getByRole("list", { name: "Avisos" })).toContainText("abaixo do mínimo de compra");
+  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(
+    "abaixo do mínimo de compra",
+  );
 });
 
 test("an asset minimum set on /ativos overrides the class's", async ({ page, db }) => {
@@ -81,5 +92,7 @@ test("an asset minimum set on /ativos overrides the class's", async ({ page, db 
 test("R$ 150 makes a single purchase and warns about the rest", async ({ page }) => {
   await page.goto("/aporte?valor=150");
   expect(await purchases(page)).toHaveLength(1);
-  await expect(page.getByRole("list", { name: "Avisos" })).toContainText("ficaram para o próximo aporte");
+  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(
+    "ficaram para o próximo aporte",
+  );
 });

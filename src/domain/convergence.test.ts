@@ -35,7 +35,10 @@ function seedPortfolio(): PortfolioInput {
   );
   const vnq = assets.find((a) => a.ticker === "VNQ")!;
   const quotes = Object.fromEntries(
-    Object.entries(FAKE_PRICES).map(([id, { price, currency }]) => [id, makeQuote(id, price, currency)]),
+    Object.entries(FAKE_PRICES).map(([id, { price, currency }]) => [
+      id,
+      makeQuote(id, price, currency),
+    ]),
   );
   return makeInput({
     classes,
@@ -64,7 +67,7 @@ function rng(seed: number) {
 function randomPortfolio(seed: number): PortfolioInput {
   const rand = rng(seed);
   const int = (min: number, max: number) => min + Math.floor(rand() * (max - min + 1));
-  const pick = <T,>(items: readonly T[]) => items[int(0, items.length - 1)];
+  const pick = <T>(items: readonly T[]) => items[int(0, items.length - 1)];
 
   const classCount = int(2, 5);
   const rawTargets = Array.from({ length: classCount }, () => (rand() < 0.15 ? 0 : rand()));
@@ -73,7 +76,8 @@ function randomPortfolio(seed: number): PortfolioInput {
   // Round to 4 decimals (like the class form) and put the rounding on the largest class.
   const targets = rawTargets.map((t) => Math.round((t / targetSum) * 10_000) / 10_000);
   const largest = targets.indexOf(Math.max(...targets));
-  targets[largest] = Math.round((1 - sum(targets.filter((_, i) => i !== largest))) * 10_000) / 10_000;
+  targets[largest] =
+    Math.round((1 - sum(targets.filter((_, i) => i !== largest))) * 10_000) / 10_000;
 
   const usdBrl = 4 + rand() * 2;
   const classes: AssetClass[] = [];
@@ -96,7 +100,12 @@ function randomPortfolio(seed: number): PortfolioInput {
       // The first asset of a class with a target is always eligible.
       const forceEligible = k === 0 && target > 0;
       const weight = forceEligible ? int(1, 10) : int(-3, 10);
-      const price = source === "B3" ? 5 + rand() * 300 : source === "US" ? 20 + rand() * 600 : 100 + rand() * 5000;
+      const price =
+        source === "B3"
+          ? 5 + rand() * 300
+          : source === "US"
+            ? 20 + rand() * 600
+            : 100 + rand() * 5000;
       const currency = source === "US" ? "USD" : "BRL";
       const asset = makeAsset({
         id: 100 * (ci + 1) + k,
@@ -105,7 +114,12 @@ function randomPortfolio(seed: number): PortfolioInput {
         source,
         currency,
         quoteId: source === "Manual" ? null : ticker,
-        quantity: source === "B3" ? int(0, 200) : source === "Manual" ? 1 : Math.round(rand() * 20 * 1e6) / 1e6,
+        quantity:
+          source === "B3"
+            ? int(0, 200)
+            : source === "Manual"
+              ? 1
+              : Math.round(rand() * 20 * 1e6) / 1e6,
         manualValue: source === "Manual" ? Math.round(rand() * 20_000 * 100) / 100 : null,
         importedScore: questionnaire ? weight : null,
         manualWeight: questionnaire ? null : Math.max(0, weight),
@@ -137,15 +151,20 @@ function applyContribution(input: PortfolioInput, result: ContributionResult): P
 }
 
 const totalAbsDeviation = (e: PortfolioEvaluation) =>
-  sum(e.classes.map((c) => Math.abs(c.deviation))) + sum(e.assets.map((a) => Math.abs(a.deviation)));
-const maxClassDeviation = (e: PortfolioEvaluation) => Math.max(...e.classes.map((c) => Math.abs(c.deviation)));
+  sum(e.classes.map((c) => Math.abs(c.deviation))) +
+  sum(e.assets.map((a) => Math.abs(a.deviation)));
+const maxClassDeviation = (e: PortfolioEvaluation) =>
+  Math.max(...e.classes.map((c) => Math.abs(c.deviation)));
 
 const RANDOM_SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 
 /** The seed plus the first `n` random portfolios, as [name, input] rows for it.each. */
 const cases = (n: number): [string, PortfolioInput][] => [
   ["seed", seedPortfolio()],
-  ...RANDOM_SEEDS.slice(0, n).map((s): [string, PortfolioInput] => [`random #${s}`, randomPortfolio(s)]),
+  ...RANDOM_SEEDS.slice(0, n).map((s): [string, PortfolioInput] => [
+    `random #${s}`,
+    randomPortfolio(s),
+  ]),
 ];
 
 // ---------- Tests ----------
@@ -163,7 +182,8 @@ describe("ideal % per asset and class", () => {
           expect(a.idealPctOfClass).toBeCloseTo(weightSum > 0 ? a.weight / weightSum : 0, 9);
           expect(a.idealPctOfPortfolio).toBeCloseTo(c.assetClass.target * a.idealPctOfClass, 9);
         }
-        if (c.eligibleCount > 0) expect(sum(members.map((a) => a.idealPctOfClass))).toBeCloseTo(1, 9);
+        if (c.eligibleCount > 0)
+          expect(sum(members.map((a) => a.idealPctOfClass))).toBeCloseTo(1, 9);
       }
       expect(sum(e.assets.map((a) => a.idealPctOfPortfolio))).toBeCloseTo(1, 9);
     },
@@ -171,59 +191,79 @@ describe("ideal % per asset and class", () => {
 });
 
 describe("a contribution never worsens the deviation", () => {
-  it.each(cases(RANDOM_SEEDS.length))(
-    "%s",
-    (_, input) => {
-      const before = evaluate(input);
-      const result = calculateContribution(before, AMOUNT);
-      expect(result.errors).toEqual([]);
-      const after = evaluate(applyContribution(input, result));
-      expect(totalAbsDeviation(after)).toBeLessThanOrEqual(totalAbsDeviation(before) + 1e-9);
-      expect(after.totalValue).toBeCloseTo(before.totalValue + result.invested, 6);
-    },
-  );
+  it.each(cases(RANDOM_SEEDS.length))("%s", (_, input) => {
+    const before = evaluate(input);
+    const result = calculateContribution(before, AMOUNT);
+    expect(result.errors).toEqual([]);
+    const after = evaluate(applyContribution(input, result));
+    expect(totalAbsDeviation(after)).toBeLessThanOrEqual(totalAbsDeviation(before) + 1e-9);
+    expect(after.totalValue).toBeCloseTo(before.totalValue + result.invested, 6);
+  });
 });
 
 describe("only buys what is below target, never overshooting by more than one B3 share", () => {
-  it.each(cases(RANDOM_SEEDS.length))(
-    "%s",
-    (_, input) => {
-      const before = evaluate(input);
-      const result = calculateContribution(before, AMOUNT);
-      const totalAfter = before.totalValue + AMOUNT;
-      const byId = new Map(before.assets.map((a) => [a.asset.id, a]));
-      // One whole share of slack on B3; cents/6-decimal rounding elsewhere.
-      const slack = (p: ContributionResult["purchases"][number]) => (p.source === "B3" ? p.priceBRL : 0.01);
+  it.each(cases(RANDOM_SEEDS.length))("%s", (_, input) => {
+    const before = evaluate(input);
+    const result = calculateContribution(before, AMOUNT);
+    const totalAfter = before.totalValue + AMOUNT;
+    const byId = new Map(before.assets.map((a) => [a.asset.id, a]));
+    // One whole share of slack on B3; cents/6-decimal rounding elsewhere.
+    const slack = (p: ContributionResult["purchases"][number]) =>
+      p.source === "B3" ? p.priceBRL : 0.01;
 
-      for (const p of result.purchases) {
-        const a = byId.get(p.assetId)!;
-        expect(a.eligible).toBe(true);
-        const targetValue = a.idealPctOfPortfolio * totalAfter;
-        expect(a.valueBRL ?? 0).toBeLessThan(targetValue);
-        expect((a.valueBRL ?? 0) + p.value).toBeLessThanOrEqual(targetValue + slack(p) + 1e-6);
-      }
-      for (const c of before.classes) {
-        const bought = result.purchases.filter((p) => p.classId === c.assetClass.id);
-        if (bought.length === 0) continue;
-        expect(c.valueBRL).toBeLessThan(c.assetClass.target * totalAfter);
-        expect(c.valueBRL + sum(bought.map((p) => p.value))).toBeLessThanOrEqual(
-          c.assetClass.target * totalAfter + sum(bought.map(slack)) + 1e-6,
-        );
-      }
-    },
-  );
+    for (const p of result.purchases) {
+      const a = byId.get(p.assetId)!;
+      expect(a.eligible).toBe(true);
+      const targetValue = a.idealPctOfPortfolio * totalAfter;
+      expect(a.valueBRL ?? 0).toBeLessThan(targetValue);
+      expect((a.valueBRL ?? 0) + p.value).toBeLessThanOrEqual(targetValue + slack(p) + 1e-6);
+    }
+    for (const c of before.classes) {
+      const bought = result.purchases.filter((p) => p.classId === c.assetClass.id);
+      if (bought.length === 0) continue;
+      expect(c.valueBRL).toBeLessThan(c.assetClass.target * totalAfter);
+      expect(c.valueBRL + sum(bought.map((p) => p.value))).toBeLessThanOrEqual(
+        c.assetClass.target * totalAfter + sum(bought.map(slack)) + 1e-6,
+      );
+    }
+  });
 
   // Asset deficits are capped by the class deficit (#27), so an over-target
   // class does not buy an under-target asset inside it.
   it("never buys into a class that is already above its target", () => {
     const a = makeClass({ name: "A", target: 0.5 });
     const b = makeClass({ name: "B", target: 0.5 });
-    const heavy = makeAsset({ ticker: "HEAVY", classId: a.id, source: "US", currency: "USD", quantity: 180, manualWeight: 1 });
-    const light = makeAsset({ ticker: "LIGHT", classId: a.id, source: "US", currency: "USD", quantity: 0, manualWeight: 1 });
-    const other = makeAsset({ ticker: "OTHER", classId: b.id, source: "US", currency: "USD", quantity: 20, manualWeight: 1 });
-    const quotes = Object.fromEntries([heavy, light, other].map((x) => [x.ticker, makeQuote(x.ticker, 1, "USD")]));
+    const heavy = makeAsset({
+      ticker: "HEAVY",
+      classId: a.id,
+      source: "US",
+      currency: "USD",
+      quantity: 180,
+      manualWeight: 1,
+    });
+    const light = makeAsset({
+      ticker: "LIGHT",
+      classId: a.id,
+      source: "US",
+      currency: "USD",
+      quantity: 0,
+      manualWeight: 1,
+    });
+    const other = makeAsset({
+      ticker: "OTHER",
+      classId: b.id,
+      source: "US",
+      currency: "USD",
+      quantity: 20,
+      manualWeight: 1,
+    });
+    const quotes = Object.fromEntries(
+      [heavy, light, other].map((x) => [x.ticker, makeQuote(x.ticker, 1, "USD")]),
+    );
     // Total R$ 1.000: A holds 90% (target 50%), B 10%.
-    const before = evaluate(makeInput({ classes: [a, b], assets: [heavy, light, other], quotes, usdBrl: 5 }));
+    const before = evaluate(
+      makeInput({ classes: [a, b], assets: [heavy, light, other], quotes, usdBrl: 5 }),
+    );
     const result = calculateContribution(before, 100);
     expect(result.purchases.map((p) => p.ticker)).toEqual(["OTHER"]);
   });
@@ -231,18 +271,33 @@ describe("only buys what is below target, never overshooting by more than one B3
 
 describe("whoever is furthest from the target gets more", () => {
   it("splits proportionally to each class deficit (fractional sources, no rounding)", () => {
-    const classes = [0.5, 0.3, 0.2].map((target, i) => makeClass({ id: i + 1, name: `C${i}`, target }));
-    const assets = classes.map((c, i) =>
-      makeAsset({ ticker: `US${i}`, classId: c.id, source: "US", currency: "USD", quantity: [10, 1, 2][i], manualWeight: 1 }),
+    const classes = [0.5, 0.3, 0.2].map((target, i) =>
+      makeClass({ id: i + 1, name: `C${i}`, target }),
     );
-    const quotes = Object.fromEntries(assets.map((a) => [a.ticker, makeQuote(a.ticker, 100, "USD")]));
+    const assets = classes.map((c, i) =>
+      makeAsset({
+        ticker: `US${i}`,
+        classId: c.id,
+        source: "US",
+        currency: "USD",
+        quantity: [10, 1, 2][i],
+        manualWeight: 1,
+      }),
+    );
+    const quotes = Object.fromEntries(
+      assets.map((a) => [a.ticker, makeQuote(a.ticker, 100, "USD")]),
+    );
     const before = evaluate(makeInput({ classes, assets, quotes, usdBrl: 5 }));
     const amount = 1000; // less than the total deficit, so everything is scaled down
     const result = calculateContribution(before, amount);
 
     const totalAfter = before.totalValue + amount;
-    const deficits = before.classes.map((c) => Math.max(0, c.assetClass.target * totalAfter - c.valueBRL));
-    const bought = before.classes.map((c) => sum(result.purchases.filter((p) => p.classId === c.assetClass.id).map((p) => p.value)));
+    const deficits = before.classes.map((c) =>
+      Math.max(0, c.assetClass.target * totalAfter - c.valueBRL),
+    );
+    const bought = before.classes.map((c) =>
+      sum(result.purchases.filter((p) => p.classId === c.assetClass.id).map((p) => p.value)),
+    );
     expect(sum(deficits)).toBeGreaterThan(amount);
     expect(deficits[0]).toBe(0); // C0 is above target and gets nothing
     expect(bought[0]).toBe(0);
@@ -264,7 +319,8 @@ describe("whoever is furthest from the target gets more", () => {
     });
     for (const x of rows) {
       for (const y of rows) {
-        if (x.deficit > y.deficit) expect(x.value + x.maxShare + y.maxShare).toBeGreaterThanOrEqual(y.value);
+        if (x.deficit > y.deficit)
+          expect(x.value + x.maxShare + y.maxShare).toBeGreaterThanOrEqual(y.value);
       }
     }
   });
@@ -298,7 +354,10 @@ describe("convergence", () => {
         input = applyContribution(input, result);
         const after = evaluate(input);
         // A whole share bought past an asset's ideal counts twice (asset and class).
-        const share = Math.max(0, ...result.purchases.filter((p) => p.source === "B3").map((p) => p.priceBRL));
+        const share = Math.max(
+          0,
+          ...result.purchases.filter((p) => p.source === "B3").map((p) => p.priceBRL),
+        );
         const current = totalAbsDeviation(after);
         expect(current).toBeLessThanOrEqual(previous + (2 * share) / after.totalValue + 1e-9);
         previous = current;
@@ -309,14 +368,19 @@ describe("convergence", () => {
 
 describe("edge cases", () => {
   const quotesFor = (...assets: Asset[]) =>
-    Object.fromEntries(assets.filter((a) => a.quoteId).map((a) => [a.quoteId!, makeQuote(a.quoteId!, 10)]));
+    Object.fromEntries(
+      assets.filter((a) => a.quoteId).map((a) => [a.quoteId!, makeQuote(a.quoteId!, 10)]),
+    );
 
   it("a class with a 0% target receives nothing", () => {
     const a = makeClass({ name: "A", target: 1 });
     const zero = makeClass({ name: "Zero", target: 0 });
     const x = makeAsset({ ticker: "X", classId: a.id, manualWeight: 1 });
     const z = makeAsset({ ticker: "Z", classId: zero.id, manualWeight: 1 });
-    const r = calculateContribution(evaluate(makeInput({ classes: [a, zero], assets: [x, z], quotes: quotesFor(x, z) })), 100);
+    const r = calculateContribution(
+      evaluate(makeInput({ classes: [a, zero], assets: [x, z], quotes: quotesFor(x, z) })),
+      100,
+    );
     expect(r.purchases.map((p) => p.ticker)).toEqual(["X"]);
   });
 
@@ -325,17 +389,31 @@ describe("edge cases", () => {
     const b = makeClass({ name: "B", target: 0.5 });
     const x = makeAsset({ ticker: "X", classId: a.id, manualWeight: 1 });
     const y = makeAsset({ ticker: "Y", classId: b.id, manualWeight: 0 });
-    const r = calculateContribution(evaluate(makeInput({ classes: [a, b], assets: [x, y], quotes: quotesFor(x, y) })), 100);
+    const r = calculateContribution(
+      evaluate(makeInput({ classes: [a, b], assets: [x, y], quotes: quotesFor(x, y) })),
+      100,
+    );
     expect(r.warnings.map((w) => w.code)).toContain("class_without_eligible");
     expect(r.purchases.map((p) => p.ticker)).toEqual(["X"]);
   });
 
   it("assets with weight 0 or a negative score are never bought", () => {
-    const stocks = makeClass({ name: "Ações", target: 1, mode: "questionnaire", questionnaire: "stocks" });
+    const stocks = makeClass({
+      name: "Ações",
+      target: 1,
+      mode: "questionnaire",
+      questionnaire: "stocks",
+    });
     const good = makeAsset({ ticker: "GOOD3", classId: stocks.id, importedScore: 5 });
     const zero = makeAsset({ ticker: "ZERO3", classId: stocks.id, importedScore: 0 });
     const negative = makeAsset({ ticker: "NEG3", classId: stocks.id, importedScore: -4 });
-    const e = evaluate(makeInput({ classes: [stocks], assets: [good, zero, negative], quotes: quotesFor(good, zero, negative) }));
+    const e = evaluate(
+      makeInput({
+        classes: [stocks],
+        assets: [good, zero, negative],
+        quotes: quotesFor(good, zero, negative),
+      }),
+    );
     expect(e.assets.map((a) => [a.asset.ticker, a.weight, a.eligible])).toEqual([
       ["GOOD3", 5, true],
       ["ZERO3", 0, false],
@@ -346,11 +424,20 @@ describe("edge cases", () => {
 
   it("a B3 share pricier than its deficit overshoots by less than one share, or is not bought", () => {
     const c = makeClass({ name: "Única", target: 1 });
-    const cheap = makeAsset({ ticker: "VT", classId: c.id, source: "US", currency: "USD", manualWeight: 9 });
+    const cheap = makeAsset({
+      ticker: "VT",
+      classId: c.id,
+      source: "US",
+      currency: "USD",
+      manualWeight: 9,
+    });
     const pricey = makeAsset({ ticker: "CARO3", classId: c.id, manualWeight: 1 });
     const quotes = { VT: makeQuote("VT", 100, "USD"), CARO3: makeQuote("CARO3", 300) };
     // Deficits for R$ 1.000: VT 900, CARO3 100 (< one share of 300).
-    const r = calculateContribution(evaluate(makeInput({ classes: [c], assets: [cheap, pricey], quotes, usdBrl: 5 })), 1000);
+    const r = calculateContribution(
+      evaluate(makeInput({ classes: [c], assets: [cheap, pricey], quotes, usdBrl: 5 })),
+      1000,
+    );
     const caro = r.purchases.find((p) => p.ticker === "CARO3");
     expect(caro?.quantity ?? 0).toBeLessThanOrEqual(1);
     if (caro) expect(caro.value - 100).toBeLessThan(300);
@@ -359,9 +446,22 @@ describe("edge cases", () => {
 
   it("buys fractional USD units with up to 6 decimals, priced with the exchange rate", () => {
     const c = makeClass({ name: "Única", target: 1 });
-    const voo = makeAsset({ ticker: "VOO", classId: c.id, source: "US", currency: "USD", manualWeight: 1 });
+    const voo = makeAsset({
+      ticker: "VOO",
+      classId: c.id,
+      source: "US",
+      currency: "USD",
+      manualWeight: 1,
+    });
     const r = calculateContribution(
-      evaluate(makeInput({ classes: [c], assets: [voo], quotes: { VOO: makeQuote("VOO", 698.58, "USD") }, usdBrl: 5.3716 })),
+      evaluate(
+        makeInput({
+          classes: [c],
+          assets: [voo],
+          quotes: { VOO: makeQuote("VOO", 698.58, "USD") },
+          usdBrl: 5.3716,
+        }),
+      ),
       AMOUNT,
     );
     const [p] = r.purchases;
@@ -375,7 +475,8 @@ describe("edge cases", () => {
 // ---------- Tag limits (#27) ----------
 
 /** The seed with its tag limits (Ouro ≤ 5%). */
-const seedLimits = (): TagLimit[] => SEED_TAG_LIMITS.map((l) => makeTagLimit(l.field, l.value, l.maxPct));
+const seedLimits = (): TagLimit[] =>
+  SEED_TAG_LIMITS.map((l) => makeTagLimit(l.field, l.value, l.maxPct));
 
 /**
  * Gives the assets of a random portfolio random sector/exposure/tag values and
@@ -387,11 +488,14 @@ function randomLimits(input: PortfolioInput, seed: number): [PortfolioInput, Tag
   const values = ["X", "Y", "Z"];
   const assets = input.assets.map((a) => {
     const tagged = { ...a };
-    for (const field of fields) if (rand() < 0.4) tagged[field] = values[Math.floor(rand() * values.length)];
+    for (const field of fields)
+      if (rand() < 0.4) tagged[field] = values[Math.floor(rand() * values.length)];
     return tagged;
   });
   const limits = fields.flatMap((field) =>
-    values.filter(() => rand() < 0.4).map((value) => makeTagLimit(field, value, 0.02 + rand() * 0.3)),
+    values
+      .filter(() => rand() < 0.4)
+      .map((value) => makeTagLimit(field, value, 0.02 + rand() * 0.3)),
   );
   return [{ ...input, assets }, limits];
 }
@@ -465,12 +569,18 @@ const minOf = (e: PortfolioEvaluation, assetId: number) => {
 function expectMinimums(e: PortfolioEvaluation, result: ContributionResult) {
   const forced = result.warnings.find((w) => w.code === "min_purchase_not_reached");
   if (forced) expect(result.purchases.map((p) => p.ticker)).toEqual([forced.ticker]);
-  else for (const p of result.purchases) expect(p.value).toBeGreaterThanOrEqual(minOf(e, p.assetId) - 0.005);
+  else
+    for (const p of result.purchases)
+      expect(p.value).toBeGreaterThanOrEqual(minOf(e, p.assetId) - 0.005);
 }
 
 describe("minimum purchase", () => {
   const minCases = limitCases(RANDOM_SEEDS.length).map(
-    ([name, input, limits], i): [string, PortfolioInput, TagLimit[]] => [name, randomMins(input, i), limits],
+    ([name, input, limits], i): [string, PortfolioInput, TagLimit[]] => [
+      name,
+      randomMins(input, i),
+      limits,
+    ],
   );
   it.each(minCases)(
     "%s: no purchase below its minimum, tag caps hold, the deviation never worsens",
@@ -495,7 +605,9 @@ describe("minimum purchase", () => {
     const result = calculateContribution(before, AMOUNT, seedLimits());
     expect(result.purchases.length).toBeGreaterThan(0);
     expectMinimums(before, result);
-    expect(result.purchases.every((p) => minOf(before, p.assetId) === 0 || p.value >= 100)).toBe(true);
+    expect(result.purchases.every((p) => minOf(before, p.assetId) === 0 || p.value >= 100)).toBe(
+      true,
+    );
     expect(result.leftover).toBeLessThan(100);
   });
 
@@ -516,7 +628,10 @@ describe("minimum purchase", () => {
         expectMinimums(before, result);
         input = applyContribution(input, result);
         const after = evaluate(input);
-        const share = Math.max(0, ...result.purchases.filter((p) => p.source === "B3").map((p) => p.priceBRL));
+        const share = Math.max(
+          0,
+          ...result.purchases.filter((p) => p.source === "B3").map((p) => p.priceBRL),
+        );
         const current = totalAbsDeviation(after);
         expect(current).toBeLessThanOrEqual(previous + (2 * share) / after.totalValue + 1e-9);
         previous = current;

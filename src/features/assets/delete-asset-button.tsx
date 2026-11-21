@@ -38,7 +38,9 @@ export function DeleteAssetButton({ id, ticker }: { id: number; ticker: string }
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Excluir {ticker}?</DialogTitle>
-          <DialogDescription>As respostas do questionário deste ativo também serão apagadas.</DialogDescription>
+          <DialogDescription>
+            As respostas do questionário deste ativo também serão apagadas.
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>

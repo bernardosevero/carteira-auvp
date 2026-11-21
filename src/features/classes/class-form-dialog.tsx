@@ -5,10 +5,23 @@ import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { AssetClass } from "@/domain/types";
 import { createClass, updateClass } from "./actions";
 import {
@@ -22,7 +35,15 @@ import {
 } from "./schema";
 
 function defaults(assetClass?: AssetClass): ClassFormInput {
-  if (!assetClass) return { name: "", targetPct: "0", mode: "manual", questionnaire: null, color: "", minPurchase: "" };
+  if (!assetClass)
+    return {
+      name: "",
+      targetPct: "0",
+      mode: "manual",
+      questionnaire: null,
+      color: "",
+      minPurchase: "",
+    };
   return {
     name: assetClass.name,
     targetPct: fractionToPctText(assetClass.target),
@@ -34,7 +55,13 @@ function defaults(assetClass?: AssetClass): ClassFormInput {
 }
 
 /** Create (no `assetClass`) or edit a class. */
-export function ClassFormDialog({ assetClass, trigger }: { assetClass?: AssetClass; trigger: React.ReactNode }) {
+export function ClassFormDialog({
+  assetClass,
+  trigger,
+}: {
+  assetClass?: AssetClass;
+  trigger: React.ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const form = useForm<ClassFormInput, unknown, ClassFormValues>({
@@ -90,7 +117,12 @@ export function ClassFormDialog({ assetClass, trigger }: { assetClass?: AssetCla
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="class-target">Meta (%)</FieldLabel>
-                  <Input id="class-target" inputMode="decimal" {...field} aria-invalid={fieldState.invalid} />
+                  <Input
+                    id="class-target"
+                    inputMode="decimal"
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}
@@ -170,7 +202,11 @@ export function ClassFormDialog({ assetClass, trigger }: { assetClass?: AssetCla
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="class-questionnaire">Questionário</FieldLabel>
                     <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                      <SelectTrigger id="class-questionnaire" className="w-full" aria-invalid={fieldState.invalid}>
+                      <SelectTrigger
+                        id="class-questionnaire"
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                      >
                         <SelectValue placeholder="Escolha" />
                       </SelectTrigger>
                       <SelectContent>

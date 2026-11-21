@@ -33,7 +33,8 @@ test("suggests purchases for R$ 1.000", async ({ page }) => {
   for (const excluded of ["SANB11", "CSMG3", "CMIG4", "MGLU3", "H1SB34", "LCA-DEMO", "LCI-DEMO"]) {
     expect(tickers).not.toContain(excluded);
   }
-  for (const r of rows.filter((r) => r.source === "B3")) expect(Number.isInteger(r.quantity)).toBe(true);
+  for (const r of rows.filter((r) => r.source === "B3"))
+    expect(Number.isInteger(r.quantity)).toBe(true);
   expect(rows.map((r) => r.value)).toEqual([...rows.map((r) => r.value)].sort((a, b) => b - a));
   expect(rows.reduce((sum, r) => sum + r.value, 0)).toBeCloseTo(invested, 1);
 
@@ -42,7 +43,9 @@ test("suggests purchases for R$ 1.000", async ({ page }) => {
     expect(text).toMatch(/^\d+(,\d+)? × R\$/);
   }
 
-  await expect(page.getByRole("list", { name: "Avisos" })).toContainText("ativos com nota não verificada");
+  await expect(page.getByRole("list", { name: "Avisos" })).toContainText(
+    "ativos com nota não verificada",
+  );
 });
 
 test("opens with R$ 2.500 already calculated", async ({ page }) => {
@@ -55,7 +58,10 @@ test("opens with R$ 2.500 already calculated", async ({ page }) => {
   await expect(purchases.first().getByTestId("class-badge")).toBeVisible();
 });
 
-test("is blocked when a questionnaire asset has no answers nor imported score", async ({ page, db }) => {
+test("is blocked when a questionnaire asset has no answers nor imported score", async ({
+  page,
+  db,
+}) => {
   await db.update(assets).set({ importedScore: null }).where(eq(assets.ticker, "SAUD3"));
   await page.goto("/aporte?valor=1000");
   const blocked = page.getByRole("region", { name: "Cálculo bloqueado" });
@@ -90,10 +96,15 @@ async function purchaseRows(page: Page) {
 const assetByTicker = (db: SeedDb, ticker: string) =>
   db.query.assets.findFirst({ where: (a, { eq }) => eq(a.ticker, ticker) });
 
-test("registers suggested purchases one at a time while the list stays put", async ({ page, db }) => {
+test("registers suggested purchases one at a time while the list stays put", async ({
+  page,
+  db,
+}) => {
   await page.goto("/aporte");
   // evaluateAll does not wait: let the result render first, or a fast build reads an empty list.
-  await expect(page.getByRole("list", { name: "Compras" }).getByRole("listitem").first()).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Compras" }).getByRole("listitem").first(),
+  ).toBeVisible();
   const rows = await purchaseRows(page);
   expect(rows.length).toBeGreaterThan(1);
   const invested = await page.getByTestId("invested").textContent();
@@ -106,9 +117,14 @@ test("registers suggested purchases one at a time while the list stays put", asy
   const firstRow = purchases.getByRole("listitem", { name: first.ticker });
   await firstRow.getByRole("button", { name: "Registrar" }).click();
   const quantityLabel = first.source === "Manual" ? "Valor (R$)" : "Quantidade";
-  await expect(firstRow.getByLabel(quantityLabel)).toHaveValue(new RegExp(`^${first.quantity!.replace(".", ",")}$`));
+  await expect(firstRow.getByLabel(quantityLabel)).toHaveValue(
+    new RegExp(`^${first.quantity!.replace(".", ",")}$`),
+  );
   const quantity = parseDecimal(await firstRow.getByLabel(quantityLabel).inputValue());
-  const price = first.source === "Manual" ? 1 : parseDecimal(await firstRow.getByLabel(/^Preço pago/).inputValue());
+  const price =
+    first.source === "Manual"
+      ? 1
+      : parseDecimal(await firstRow.getByLabel(/^Preço pago/).inputValue());
   await firstRow.getByRole("button", { name: "Confirmar" }).click();
   await expect(firstRow.getByText(/^Registrado:/)).toBeVisible();
   await expect(firstRow.getByRole("button", { name: "Registrar" })).toHaveCount(0);

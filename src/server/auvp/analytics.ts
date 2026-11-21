@@ -23,18 +23,27 @@ const codesSchema = z.union([
   z.object({ status: z.literal(404) }),
   z.object({ symbol: z.string(), isFund: z.boolean() }),
 ]);
-const balanceSchema = z.record(z.string(), z.record(z.string(), z.record(z.string(), z.string().nullable())));
+const balanceSchema = z.record(
+  z.string(),
+  z.record(z.string(), z.record(z.string(), z.string().nullable())),
+);
 const dividendsSchema = z.object({
   // Yearly totals ("2021"…) plus "Últ. 12M".
   data: z.array(z.object({ date: z.string(), dividend: z.number() })),
   // Each declared payment.
-  dividends: z.array(z.object({ last_date_prior: z.string().nullable(), payment_date: z.string().nullable() })),
+  dividends: z.array(
+    z.object({ last_date_prior: z.string().nullable(), payment_date: z.string().nullable() }),
+  ),
 });
 
 export type RawAnalytics = { codes: unknown; balance: unknown; dividends: unknown };
 
 /** Fetches what `suggestAnswers` needs; null when AUVP does not know the ticker. */
-export async function fetchAnalytics(client: AuvpClient, ticker: string, now: Date): Promise<AuvpAssetData | null> {
+export async function fetchAnalytics(
+  client: AuvpClient,
+  ticker: string,
+  now: Date,
+): Promise<AuvpAssetData | null> {
   const codes = await client.get("analytics", "/api/codes", { code: ticker });
   if ("status" in parse(codesSchema, codes, "/api/codes")) return null;
   const year = now.getFullYear();
@@ -44,7 +53,11 @@ export async function fetchAnalytics(client: AuvpClient, ticker: string, now: Da
     from: String(year - BALANCE_YEARS),
     to: String(year),
   });
-  const dividends = await client.get("analytics", "/api/dividends", { code: ticker, period: "5Y", aggregate: "ANUAL" });
+  const dividends = await client.get("analytics", "/api/dividends", {
+    code: ticker,
+    period: "5Y",
+    aggregate: "ANUAL",
+  });
   return normalizeAnalytics(ticker, { codes, balance, dividends });
 }
 
@@ -60,7 +73,10 @@ export function normalizeAnalytics(ticker: string, raw: RawAnalytics): AuvpAsset
     .map(([year, values]) => ({
       year: Number(year),
       ...(Object.fromEntries(
-        Object.entries(BALANCE_INDICATORS).map(([field, indicator]) => [field, toNumber(values[indicator])]),
+        Object.entries(BALANCE_INDICATORS).map(([field, indicator]) => [
+          field,
+          toNumber(values[indicator]),
+        ]),
       ) as Omit<AuvpYear, "year">),
     }))
     .sort((a, b) => a.year - b.year);
@@ -74,7 +90,11 @@ export function normalizeAnalytics(ticker: string, raw: RawAnalytics): AuvpAsset
   }
   const dividendYears: AuvpDividendYear[] = dividends.data
     .filter((d) => /^\d{4}$/.test(d.date))
-    .map((d) => ({ year: Number(d.date), total: d.dividend, paymentMonths: monthsByYear.get(Number(d.date))?.size ?? 0 }))
+    .map((d) => ({
+      year: Number(d.date),
+      total: d.dividend,
+      paymentMonths: monthsByYear.get(Number(d.date))?.size ?? 0,
+    }))
     .sort((a, b) => a.year - b.year);
 
   return { ticker: codes.symbol, isFund: codes.isFund, years, dividendYears };

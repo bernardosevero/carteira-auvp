@@ -6,7 +6,8 @@ const LOGIN = "Rode `npm run auvp:login` e tente de novo.";
 export function auvpErrorMessage(error: unknown): string {
   if (!(error instanceof AuvpError)) {
     // parseSecretKey: the server has no AUVP_SECRET_KEY.
-    if (error instanceof Error && error.message.includes("AUVP_SECRET_KEY")) return `AUVP não configurada no servidor: ${error.message}`;
+    if (error instanceof Error && error.message.includes("AUVP_SECRET_KEY"))
+      return `AUVP não configurada no servidor: ${error.message}`;
     throw error;
   }
   switch (error.code) {

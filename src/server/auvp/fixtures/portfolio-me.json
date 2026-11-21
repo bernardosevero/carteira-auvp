@@ -14,14 +14,54 @@
     { "type": "criptomoedas", "value": 5 }
   ],
   "diagramQuestions": [
-    { "_id": "00000000000000000000a001", "diagram": "diagrama-do-cerrado", "criterias": "ROE", "question": "Pergunta de exemplo 1 (ROE acima de 5%)" },
-    { "_id": "00000000000000000000a002", "diagram": "diagrama-do-cerrado", "criterias": "CAGR", "question": "Pergunta de exemplo 2 (CAGR acima de 5%)" },
-    { "_id": "00000000000000000000a003", "diagram": "diagrama-do-cerrado", "criterias": "DIVIDENDOS", "question": "Pergunta de exemplo 3" },
-    { "_id": "00000000000000000000a004", "diagram": "diagrama-do-cerrado", "criterias": "TAMANHO", "question": "Pergunta de exemplo 4" },
-    { "_id": "00000000000000000000a005", "diagram": "diagrama-do-cerrado", "criterias": "POUCO ENDIVIDADA", "question": "Pergunta de exemplo 5" },
-    { "_id": "00000000000000000000b001", "diagram": "investimentos-imobiliarios", "criterias": "", "question": "Pergunta de exemplo 6 (P/VP abaixo de 1)" },
-    { "_id": "00000000000000000000b002", "diagram": "investimentos-imobiliarios", "criterias": "", "question": "Pergunta de exemplo 7" },
-    { "_id": "00000000000000000000b003", "diagram": "investimentos-imobiliarios", "criterias": "", "question": "Pergunta de exemplo 8" }
+    {
+      "_id": "00000000000000000000a001",
+      "diagram": "diagrama-do-cerrado",
+      "criterias": "ROE",
+      "question": "Pergunta de exemplo 1 (ROE acima de 5%)"
+    },
+    {
+      "_id": "00000000000000000000a002",
+      "diagram": "diagrama-do-cerrado",
+      "criterias": "CAGR",
+      "question": "Pergunta de exemplo 2 (CAGR acima de 5%)"
+    },
+    {
+      "_id": "00000000000000000000a003",
+      "diagram": "diagrama-do-cerrado",
+      "criterias": "DIVIDENDOS",
+      "question": "Pergunta de exemplo 3"
+    },
+    {
+      "_id": "00000000000000000000a004",
+      "diagram": "diagrama-do-cerrado",
+      "criterias": "TAMANHO",
+      "question": "Pergunta de exemplo 4"
+    },
+    {
+      "_id": "00000000000000000000a005",
+      "diagram": "diagrama-do-cerrado",
+      "criterias": "POUCO ENDIVIDADA",
+      "question": "Pergunta de exemplo 5"
+    },
+    {
+      "_id": "00000000000000000000b001",
+      "diagram": "investimentos-imobiliarios",
+      "criterias": "",
+      "question": "Pergunta de exemplo 6 (P/VP abaixo de 1)"
+    },
+    {
+      "_id": "00000000000000000000b002",
+      "diagram": "investimentos-imobiliarios",
+      "criterias": "",
+      "question": "Pergunta de exemplo 7"
+    },
+    {
+      "_id": "00000000000000000000b003",
+      "diagram": "investimentos-imobiliarios",
+      "criterias": "",
+      "question": "Pergunta de exemplo 8"
+    }
   ],
   "assets": [
     {
@@ -32,7 +72,12 @@
       "amount": 100,
       "value": 4000,
       "strength": 3,
-      "diagramResponses": ["00000000000000000000a001", "00000000000000000000a002", "00000000000000000000a003", "00000000000000000000a004"],
+      "diagramResponses": [
+        "00000000000000000000a001",
+        "00000000000000000000a002",
+        "00000000000000000000a003",
+        "00000000000000000000a004"
+      ],
       "updatedBy": "000000000000000000000001",
       "updatedAt": "2026-01-15T12:00:00.000Z"
     },
@@ -66,7 +111,13 @@
       "amount": 1.5,
       "value": 4500,
       "strength": 5,
-      "diagramResponses": ["00000000000000000000a001", "00000000000000000000a002", "00000000000000000000a003", "00000000000000000000a004", "00000000000000000000a005"],
+      "diagramResponses": [
+        "00000000000000000000a001",
+        "00000000000000000000a002",
+        "00000000000000000000a003",
+        "00000000000000000000a004",
+        "00000000000000000000a005"
+      ],
       "updatedBy": "000000000000000000000001"
     },
     {

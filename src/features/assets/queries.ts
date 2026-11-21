@@ -27,12 +27,20 @@ export interface TagSuggestions {
 /** Values already used in each tag field, for the form's suggestions (#18). */
 export async function listTagSuggestions(): Promise<TagSuggestions> {
   const rows = await db
-    .select({ sector: assets.sector, exposure: assets.exposure, tag: assets.tag, questionnaire: classes.questionnaire })
+    .select({
+      sector: assets.sector,
+      exposure: assets.exposure,
+      tag: assets.tag,
+      questionnaire: classes.questionnaire,
+    })
     .from(assets)
     .leftJoin(classes, eq(assets.classId, classes.id));
   const distinct = (values: (string | null)[]) =>
-    [...new Set(values.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const sectorsOf = (q: Questionnaire) => distinct(rows.filter((r) => r.questionnaire === q).map((r) => r.sector));
+    [...new Set(values.filter((v): v is string => !!v))].sort((a, b) =>
+      a.localeCompare(b, "pt-BR"),
+    );
+  const sectorsOf = (q: Questionnaire) =>
+    distinct(rows.filter((r) => r.questionnaire === q).map((r) => r.sector));
   return {
     sector: { stocks: sectorsOf("stocks"), real_estate: sectorsOf("real_estate") },
     exposure: distinct(rows.map((r) => r.exposure)),

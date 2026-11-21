@@ -34,7 +34,11 @@ export async function listTagValues(): Promise<Record<TagField, string[]>> {
   const fields = ["sector", "exposure", "tag"] as const;
   const rows = await Promise.all(
     fields.map((field) =>
-      db.selectDistinct({ value: assets[field] }).from(assets).where(isNotNull(assets[field])).orderBy(asc(assets[field])),
+      db
+        .selectDistinct({ value: assets[field] })
+        .from(assets)
+        .where(isNotNull(assets[field]))
+        .orderBy(asc(assets[field])),
     ),
   );
   fields.forEach((field, i) => (values[field] = rows[i].map((r) => r.value!)));
