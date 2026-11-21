@@ -33,9 +33,19 @@ Stop at the first rung that fits:
 
 - Folder `.claude/skills/<verb-ing-noun>/SKILL.md` with frontmatter `name` (same as the folder) and a `description` that says what it does **and when to use it** (trigger phrases, paths). The description is all that loads until the skill is invoked.
 - Body: the process as steps, the rules with their reason, the commands, and the traps already hit in this repo. Point to files rather than pasting code.
-- List the skill in the `## Skills` section of `AGENTS.md`.
+- List the skill in the `## Skills` table of `AGENTS.md`, with its path and when to read it.
+- End it with a `## Definition of done` checklist: the checks that tell the task is finished.
+- Skills are in English and written for any contributor: no personal data, no references to one person's instance.
 - Name skills after the action (`changing-the-schema`, `writing-e2e-tests`), one per common task.
 
 ## README architecture diagram
 
-The README keeps a Mermaid `flowchart` of the architecture. Any change that adds/removes a layer, route group, table, external service or script updates it in the same PR. Validate the syntax (Mermaid validator or GitHub preview); use `#lt;`/`#gt;` for angle brackets inside labels.
+Both READMEs (`README.md`, `README.pt-BR.md`) keep the same Mermaid `flowchart` of the architecture. Any change that adds/removes a layer, route group, table, external service or script updates it in the same PR. Validate the syntax (Mermaid validator or GitHub preview); use `#lt;`/`#gt;` for angle brackets inside labels.
+
+## Definition of done
+
+- [ ] The rule sits on the lowest rung that can carry it (lint, test, skill, then AGENTS.md).
+- [ ] It is tagged `[lint: …]` or `[review]`, and no other rule contradicts it.
+- [ ] A new skill has a trigger-rich `description`, a definition of done, and a row in the AGENTS.md table.
+- [ ] `AGENTS.md` stays under ~200 lines and the Next.js managed block is untouched.
+- [ ] The Mermaid diagram matches the code in both READMEs.
