@@ -44,7 +44,13 @@ export function AssetTags({ asset }: { asset: Pick<Asset, "sector" | "exposure" 
 }
 
 /** External link to the asset's AUVP Analítica page; nothing when there is none. */
-export function AuvpLink({ asset, className }: { asset: Pick<Asset, "ticker" | "type" | "source">; className?: string }) {
+export function AuvpLink({
+  asset,
+  className,
+}: {
+  asset: Pick<Asset, "ticker" | "type" | "source">;
+  className?: string;
+}) {
   const href = auvpAnalyticsUrl(asset);
   if (!href) return null;
   return (
@@ -57,7 +63,10 @@ export function AuvpLink({ asset, className }: { asset: Pick<Asset, "ticker" | "
       aria-label="AUVP Analítica"
       title={`${asset.ticker} na AUVP Analítica`}
       data-testid="auvp-link"
-      className={cn("inline-flex text-muted-foreground transition-colors hover:text-foreground", className)}
+      className={cn(
+        "inline-flex text-muted-foreground transition-colors hover:text-foreground",
+        className,
+      )}
     >
       <ExternalLink className="size-3.5" />
     </a>

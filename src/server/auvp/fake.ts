@@ -14,7 +14,10 @@ import dividendsWege3 from "./fixtures/dividends-WEGE3.json";
 export const E2E_AUVP_KEY = Buffer.alloc(32, 7);
 
 /** Real responses by ticker; any other ticker is "Asset not found", like the live API. */
-export const ANALYTICS_FIXTURES: Record<string, { codes: unknown; balance: unknown; dividends: unknown }> = {
+export const ANALYTICS_FIXTURES: Record<
+  string,
+  { codes: unknown; balance: unknown; dividends: unknown }
+> = {
   WEGE3: { codes: codesWege3, balance: balanceWege3, dividends: dividendsWege3 },
   HGLG11: { codes: codesHglg11, balance: balanceHglg11, dividends: dividendsHglg11 },
 };
@@ -35,5 +38,7 @@ export const fakeAnalyticsFetch: typeof fetch = async (input) => {
         : url.pathname === "/api/dividends"
           ? (fixture?.dividends ?? { data: [], dividends: [] })
           : null;
-  return body === null ? Response.json({ error: "not faked" }, { status: 404 }) : Response.json(body);
+  return body === null
+    ? Response.json({ error: "not faked" }, { status: 404 })
+    : Response.json(body);
 };

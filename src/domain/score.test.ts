@@ -7,11 +7,19 @@ const no = (n: number): AnswerValue[] => Array(n).fill("no");
 
 describe("evaluateScore", () => {
   it("with every answer, score = Yes − No", () => {
-    expect(evaluateScore([...yes(4), ...no(2)], 6, null)).toEqual({ score: 2, missing: 0, origin: "answers" });
+    expect(evaluateScore([...yes(4), ...no(2)], 6, null)).toEqual({
+      score: 2,
+      missing: 0,
+      origin: "answers",
+    });
   });
 
   it("complete answers win over the imported score", () => {
-    expect(evaluateScore([...yes(1), ...no(10)], 11, 11)).toEqual({ score: -9, missing: 0, origin: "answers" });
+    expect(evaluateScore([...yes(1), ...no(10)], 11, 11)).toEqual({
+      score: -9,
+      missing: 0,
+      origin: "answers",
+    });
   });
 
   it("partial answers fall back to the imported (unverified) score", () => {
@@ -24,7 +32,11 @@ describe("evaluateScore", () => {
   });
 
   it("no complete answers and no imported score → incomplete", () => {
-    expect(evaluateScore(no(2), 6, null)).toEqual({ score: null, missing: 4, origin: "incomplete" });
+    expect(evaluateScore(no(2), 6, null)).toEqual({
+      score: null,
+      missing: 4,
+      origin: "incomplete",
+    });
   });
 
   it("questionnaire without questions → score 0 from answers", () => {

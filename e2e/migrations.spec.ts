@@ -45,7 +45,13 @@ test("on an empty database, migrate creates the whole schema", async () => {
   try {
     await migrate(db, { migrationsFolder: "drizzle" });
     expect(await publicTables(client)).toEqual([
-      "answers", "assets", "auvp_credentials", "classes", "questions", "quotes", "tag_limits",
+      "answers",
+      "assets",
+      "auvp_credentials",
+      "classes",
+      "questions",
+      "quotes",
+      "tag_limits",
     ]);
     const [applied] = await client`select count(*)::int as n from drizzle.__drizzle_migrations`;
     expect(applied.n).toBe(1);

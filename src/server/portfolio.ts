@@ -1,7 +1,12 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { answers, assets, classes, questions, tagLimits } from "@/db/schema";
-import { USDBRL_QUOTE_ID, type AnswerValue, type Portfolio, type Questionnaire } from "@/domain/types";
+import {
+  USDBRL_QUOTE_ID,
+  type AnswerValue,
+  type Portfolio,
+  type Questionnaire,
+} from "@/domain/types";
 import { getQuotesFor, quoteRequestsFor } from "./quotes";
 
 /**
@@ -19,7 +24,10 @@ export async function loadPortfolio(): Promise<Portfolio> {
       .from(answers)
       .innerJoin(questions, eq(questions.id, answers.questionId))
       .innerJoin(assets, eq(assets.id, answers.assetId))
-      .innerJoin(classes, and(eq(classes.id, assets.classId), eq(classes.questionnaire, questions.questionnaire))),
+      .innerJoin(
+        classes,
+        and(eq(classes.id, assets.classId), eq(classes.questionnaire, questions.questionnaire)),
+      ),
     db
       .select({ questionnaire: questions.questionnaire, count: sql<number>`count(*)::int` })
       .from(questions)
@@ -31,7 +39,8 @@ export async function loadPortfolio(): Promise<Portfolio> {
   for (const { assetId, answer } of answerRows) (answersByAsset[assetId] ??= []).push(answer);
 
   const questionCountByQuestionnaire: Record<Questionnaire, number> = { stocks: 0, real_estate: 0 };
-  for (const { questionnaire, count } of questionCounts) questionCountByQuestionnaire[questionnaire] = count;
+  for (const { questionnaire, count } of questionCounts)
+    questionCountByQuestionnaire[questionnaire] = count;
 
   const quotes = await getQuotesFor(quoteRequestsFor(assetRows));
   const updatedTimes = Object.values(quotes).map((q) => q.updatedAt.getTime());

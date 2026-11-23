@@ -64,7 +64,10 @@ function localRules(path: string): Rule[] {
       if (position) {
         const ticker = new RegExp(`(^|[^A-Za-z0-9])${escape(position[1])}([^A-Za-z0-9]|$)`);
         const number = exactNumber(position[2]);
-        return { label: `position #${i + 1}`, test: (line) => ticker.test(line) && number.test(line) };
+        return {
+          label: `position #${i + 1}`,
+          test: (line) => ticker.test(line) && number.test(line),
+        };
       }
       const value = entry.match(/^number\s+(\S+)$/i);
       if (value) {
@@ -72,19 +75,27 @@ function localRules(path: string): Rule[] {
         return { label: `number #${i + 1}`, test: (line) => number.test(line) };
       }
       const needle = entry.toLowerCase();
-      return { label: `local entry #${i + 1}`, test: (line) => line.toLowerCase().includes(needle) };
+      return {
+        label: `local entry #${i + 1}`,
+        test: (line) => line.toLowerCase().includes(needle),
+      };
     });
 }
 
 function main() {
-  const listPath = process.env.AUDIT_PUBLIC_LIST ?? join(homedir(), ".carteira-auvp", "audit-public.txt");
+  const listPath =
+    process.env.AUDIT_PUBLIC_LIST ?? join(homedir(), ".carteira-auvp", "audit-public.txt");
   if (!existsSync(listPath)) {
-    console.error(`Audit list not found: ${listPath} (set AUDIT_PUBLIC_LIST). Refusing to pass without it.`);
+    console.error(
+      `Audit list not found: ${listPath} (set AUDIT_PUBLIC_LIST). Refusing to pass without it.`,
+    );
     process.exit(2);
   }
   const rules = [...builtInRules(), ...localRules(listPath)];
 
-  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" })
+  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    encoding: "utf8",
+  })
     .split("\n")
     .filter((f) => f && !SKIPPED.test(f) && existsSync(f));
 

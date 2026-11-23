@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { assetLogoUrl, tickerInitials } from "./asset-logo";
 
-const url = (ticker: string, type: string, source: "B3" | "US" | "Crypto" | "Manual", quoteId: string | null = ticker) =>
-  assetLogoUrl({ ticker, type, source, quoteId });
+const url = (
+  ticker: string,
+  type: string,
+  source: "B3" | "US" | "Crypto" | "Manual",
+  quoteId: string | null = ticker,
+) => assetLogoUrl({ ticker, type, source, quoteId });
 
 const AUVP = "https://analitica.auvp.com.br/api/cdn/images/assets";
 

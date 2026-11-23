@@ -10,7 +10,8 @@ import type { CredentialModule } from "./modules";
 const KEY = randomBytes(32);
 const NOW = new Date("2026-10-30T12:00:00Z");
 
-const jwt = (payload: object) => `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.s`;
+const jwt = (payload: object) =>
+  `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.s`;
 
 describe("crypto", () => {
   it("round-trips and uses a fresh IV each time", () => {
@@ -89,7 +90,14 @@ function memoryStore(rows: Partial<Record<CredentialModule, Partial<StoredCreden
   const data = new Map<CredentialModule, StoredCredential>(
     Object.entries(rows).map(([module, row]) => [
       module as CredentialModule,
-      { module: module as CredentialModule, ciphertext: "", expiresAt: null, updatedAt: NOW, rejectedAt: null, ...row },
+      {
+        module: module as CredentialModule,
+        ciphertext: "",
+        expiresAt: null,
+        updatedAt: NOW,
+        rejectedAt: null,
+        ...row,
+      },
     ]),
   );
   const store: CredentialStore = {
@@ -101,9 +109,15 @@ function memoryStore(rows: Partial<Record<CredentialModule, Partial<StoredCreden
   return { store, data };
 }
 
-const connected = (secret: string, extra: Partial<StoredCredential> = {}) => ({ ciphertext: encryptSecret(secret, KEY), ...extra });
+const connected = (secret: string, extra: Partial<StoredCredential> = {}) => ({
+  ciphertext: encryptSecret(secret, KEY),
+  ...extra,
+});
 
-function setup(rows: Parameters<typeof memoryStore>[0], respond: () => Response | Promise<Response>) {
+function setup(
+  rows: Parameters<typeof memoryStore>[0],
+  respond: () => Response | Promise<Response>,
+) {
   const { store, data } = memoryStore(rows);
   const fetch = vi.fn<typeof globalThis.fetch>(async () => respond());
   const client = createAuvpClient({ store, key: KEY, fetch, now: () => NOW });
@@ -112,15 +126,26 @@ function setup(rows: Parameters<typeof memoryStore>[0], respond: () => Response 
 
 describe("client", () => {
   it("calls the API with the decrypted credential and parses JSON", async () => {
-    const { client, fetch } = setup({ analytics: connected("analitica-token=t; XSRF-TOKEN=x") }, () => Response.json({ code: "WEGE3" }));
-    await expect(client.get("analytics", "/api/codes", { code: "WEGE3" })).resolves.toEqual({ code: "WEGE3" });
+    const { client, fetch } = setup(
+      { analytics: connected("analitica-token=t; XSRF-TOKEN=x") },
+      () => Response.json({ code: "WEGE3" }),
+    );
+    await expect(client.get("analytics", "/api/codes", { code: "WEGE3" })).resolves.toEqual({
+      code: "WEGE3",
+    });
     const [url, init] = fetch.mock.calls[0];
     expect(String(url)).toBe("https://analitica.auvp.com.br/api/codes?code=WEGE3");
-    expect(init?.headers).toMatchObject({ cookie: "analitica-token=t; XSRF-TOKEN=x", "x-xsrf-token": "x" });
+    expect(init?.headers).toMatchObject({
+      cookie: "analitica-token=t; XSRF-TOKEN=x",
+      "x-xsrf-token": "x",
+    });
   });
 
   it("returns text when AUVP does not answer JSON", async () => {
-    const { client } = setup({ community: connected("c") }, () => new Response("<html>", { headers: { "content-type": "text/html" } }));
+    const { client } = setup(
+      { community: connected("c") },
+      () => new Response("<html>", { headers: { "content-type": "text/html" } }),
+    );
     await expect(client.get("community", "/")).resolves.toBe("<html>");
   });
 
@@ -131,38 +156,78 @@ describe("client", () => {
   });
 
   it("is read-only: refuses writes except the Analítica BFF", async () => {
-    const { client, fetch } = setup({ finance: connected("t"), analytics: connected("analitica-token=t") }, () => Response.json({}));
-    await expect(client.request({ module: "finance", method: "POST", path: "/transactions/manual" })).rejects.toMatchObject({ code: "read_only" });
-    await client.request({ module: "analytics", method: "POST", path: "/api/bff", query: { key: "home-rankings" } });
+    const { client, fetch } = setup(
+      { finance: connected("t"), analytics: connected("analitica-token=t") },
+      () => Response.json({}),
+    );
+    await expect(
+      client.request({ module: "finance", method: "POST", path: "/transactions/manual" }),
+    ).rejects.toMatchObject({ code: "read_only" });
+    await client.request({
+      module: "analytics",
+      method: "POST",
+      path: "/api/bff",
+      query: { key: "home-rankings" },
+    });
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch.mock.calls[0][1]?.body).toBe("{}");
   });
 
   it("asks for a login when there is no credential or it expired, without calling AUVP", async () => {
-    const { client, fetch } = setup({ portfolio: connected("t", { expiresAt: new Date("2026-10-30T11:00:00Z") }) }, () => Response.json({}));
+    const { client, fetch } = setup(
+      { portfolio: connected("t", { expiresAt: new Date("2026-10-30T11:00:00Z") }) },
+      () => Response.json({}),
+    );
     await expect(client.get("finance", "/users")).rejects.toMatchObject({ code: "not_connected" });
-    await expect(client.get("portfolio", "/x")).rejects.toMatchObject({ code: "expired", message: expect.stringContaining("npm run auvp:login") });
+    await expect(client.get("portfolio", "/x")).rejects.toMatchObject({
+      code: "expired",
+      message: expect.stringContaining("npm run auvp:login"),
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("marks the credential as rejected on 401/403", async () => {
-    const { client, data } = setup({ finance: connected("t") }, () => new Response("no", { status: 401 }));
-    await expect(client.get("finance", "/users")).rejects.toMatchObject({ code: "expired", status: 401 });
+    const { client, data } = setup(
+      { finance: connected("t") },
+      () => new Response("no", { status: 401 }),
+    );
+    await expect(client.get("finance", "/users")).rejects.toMatchObject({
+      code: "expired",
+      status: 401,
+    });
     expect(data.get("finance")?.rejectedAt).toEqual(NOW);
-    expect((await client.status()).find((s) => s.module === "finance")).toMatchObject({ connected: true, expired: true });
+    expect((await client.status()).find((s) => s.module === "finance")).toMatchObject({
+      connected: true,
+      expired: true,
+    });
   });
 
   it("turns other errors into typed errors", async () => {
     const http = setup({ finance: connected("t") }, () => new Response("boom", { status: 500 }));
-    await expect(http.client.get("finance", "/users")).rejects.toMatchObject({ code: "http", status: 500, body: "boom" });
-    const network = setup({ finance: connected("t") }, () => Promise.reject(new TypeError("fetch failed")));
-    await expect(network.client.get("finance", "/users")).rejects.toMatchObject({ code: "network" });
-    const timeout = setup({ finance: connected("t") }, () => Promise.reject(new DOMException("t", "TimeoutError")));
-    await expect(timeout.client.get("finance", "/users")).rejects.toMatchObject({ code: "timeout" });
+    await expect(http.client.get("finance", "/users")).rejects.toMatchObject({
+      code: "http",
+      status: 500,
+      body: "boom",
+    });
+    const network = setup({ finance: connected("t") }, () =>
+      Promise.reject(new TypeError("fetch failed")),
+    );
+    await expect(network.client.get("finance", "/users")).rejects.toMatchObject({
+      code: "network",
+    });
+    const timeout = setup({ finance: connected("t") }, () =>
+      Promise.reject(new DOMException("t", "TimeoutError")),
+    );
+    await expect(timeout.client.get("finance", "/users")).rejects.toMatchObject({
+      code: "timeout",
+    });
   });
 
   it("reports the status of every module", async () => {
-    const { client } = setup({ analytics: connected("a", { expiresAt: new Date("2026-11-30T00:00:00Z") }) }, () => Response.json({}));
+    const { client } = setup(
+      { analytics: connected("a", { expiresAt: new Date("2026-11-30T00:00:00Z") }) },
+      () => Response.json({}),
+    );
     const status = await client.status();
     expect(status.map((s) => s.module)).toEqual(["finance", "analytics", "community", "portfolio"]);
     expect(status[0]).toMatchObject({ connected: false, expired: false });
@@ -176,7 +241,11 @@ describe("errorResponse", () => {
     expect(errorResponse(new AuvpError("read_only", "x")).status).toBe(405);
     const res = errorResponse(new AuvpError("http", "x", 500, "boom"));
     expect(res.status).toBe(502);
-    await expect(res.json()).resolves.toMatchObject({ error: "http", upstreamStatus: 500, upstreamBody: "boom" });
+    await expect(res.json()).resolves.toMatchObject({
+      error: "http",
+      upstreamStatus: 500,
+      upstreamBody: "boom",
+    });
   });
 
   it("rethrows unexpected errors", () => {

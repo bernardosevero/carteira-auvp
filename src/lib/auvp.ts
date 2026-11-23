@@ -11,7 +11,8 @@ const BASE = "https://analitica.auvp.com.br";
 export function auvpAnalyticsUrl(asset: Pick<Asset, "ticker" | "type" | "source">): string | null {
   const type = asset.type.toUpperCase();
   const ticker = encodeURIComponent(asset.ticker.trim().toUpperCase());
-  if (!ticker || asset.source === "Crypto" || asset.source === "Manual" || type.includes("BDR")) return null;
+  if (!ticker || asset.source === "Crypto" || asset.source === "Manual" || type.includes("BDR"))
+    return null;
 
   if (type.includes("ETF")) return `${BASE}/etfs/${ticker}`;
   if (type.includes("REIT")) return `${BASE}/reits/${ticker}`;

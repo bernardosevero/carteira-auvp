@@ -87,7 +87,11 @@ export function summarizeTagGroups(evaluation: PortfolioEvaluation): TagGroup[] 
     ...SECTOR_SIDES.map((side) => ({
       key: `sector_${side}` as const,
       field: "sector" as const,
-      items: summarizeTags(evaluation, "sector", evaluation.assets.filter((a) => sectorSide(a) === side)),
+      items: summarizeTags(
+        evaluation,
+        "sector",
+        evaluation.assets.filter((a) => sectorSide(a) === side),
+      ),
     })),
     { key: "exposure", field: "exposure", items: summarizeTags(evaluation, "exposure") },
     { key: "tag", field: "tag", items: summarizeTags(evaluation, "tag") },
@@ -110,7 +114,9 @@ export function allocationWarnings(evaluation: PortfolioEvaluation): AllocationW
     targetSum: Math.abs(targetSum - 1) > 1e-6 ? targetSum : null,
     incomplete: evaluation.assets.filter((a) => a.scoreOrigin === "incomplete"),
     unverifiedCount: evaluation.assets.filter((a) => a.scoreOrigin === "imported").length,
-    withoutQuote: evaluation.assets.filter((a) => a.asset.source !== "Manual" && a.priceBRL === null),
+    withoutQuote: evaluation.assets.filter(
+      (a) => a.asset.source !== "Manual" && a.priceBRL === null,
+    ),
     withoutClass: evaluation.assets.filter((a) => a.assetClass === null),
   };
 }

@@ -16,7 +16,9 @@ export default defineConfig({
   // Mobile-first: runs in a phone viewport (Chromium).
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: CI ? `npm run build && npm run start -- -p ${E2E_PORT}` : `npm run dev -- -p ${E2E_PORT}`,
+    command: CI
+      ? `npm run build && npm run start -- -p ${E2E_PORT}`
+      : `npm run dev -- -p ${E2E_PORT}`,
     url: `${E2E_BASE_URL}/login`,
     reuseExistingServer: false,
     timeout: 240_000,

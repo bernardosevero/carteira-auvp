@@ -26,7 +26,11 @@ export function formatQuantity(value: number, maxDecimals = 8): string {
 
 export function formatDateTime(date: Date | null | undefined): string {
   if (!date) return "—";
-  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+  return date.toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  });
 }
 
 /**
@@ -49,7 +53,10 @@ export function formatDate(isoDate: string | null | undefined): string {
 }
 
 /** Indexer + annual rate of a bond (#28): "Prefixado 12,5% a.a.", "IPCA+ 6,25%", "95% do CDI". */
-export function formatIndexerRate(indexer: "pre" | "ipca" | "cdi" | "selic", rate: number | null): string {
+export function formatIndexerRate(
+  indexer: "pre" | "ipca" | "cdi" | "selic",
+  rate: number | null,
+): string {
   const pct = rate === null ? null : formatPct(rate, 2);
   switch (indexer) {
     case "pre":

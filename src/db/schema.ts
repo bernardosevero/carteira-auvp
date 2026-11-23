@@ -29,7 +29,12 @@ export const quoteStatusEnum = pgEnum("quote_status", ["ok", "error"]);
 /** Asset column a tag limit applies to (#27). */
 export const tagFieldEnum = pgEnum("tag_field", ["sector", "exposure", "tag"]);
 /** AUVP products that need a login (#19). The dictionary is public and has no credential. */
-export const auvpModuleEnum = pgEnum("auvp_module", ["finance", "analytics", "community", "portfolio"]);
+export const auvpModuleEnum = pgEnum("auvp_module", [
+  "finance",
+  "analytics",
+  "community",
+  "portfolio",
+]);
 
 /** Strategic asset classes ("classes" in the UI). */
 export const classes = pgTable("classes", {

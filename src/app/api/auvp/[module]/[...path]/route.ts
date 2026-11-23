@@ -22,7 +22,10 @@ async function proxy(request: NextRequest, ctx: Context, method: "GET" | "POST")
       body,
     });
     return typeof result.data === "string"
-      ? new Response(result.data, { status: result.status, headers: { "content-type": result.contentType || "text/plain" } })
+      ? new Response(result.data, {
+          status: result.status,
+          headers: { "content-type": result.contentType || "text/plain" },
+        })
       : Response.json(result.data, { status: result.status });
   } catch (error) {
     return errorResponse(error);

@@ -41,7 +41,11 @@ const STATUS_CLASSES: Record<DeviationStatus, string> = {
   above: "text-sky-700 dark:text-sky-400",
 };
 
-const ORIGIN_SHORT = { answers: "respostas", imported: "não verificada", incomplete: "incompleta" } as const;
+const ORIGIN_SHORT = {
+  answers: "respostas",
+  imported: "não verificada",
+  incomplete: "incompleta",
+} as const;
 
 function Warning({ children }: { children: React.ReactNode }) {
   return (
@@ -72,8 +76,10 @@ function Warnings({ evaluation }: { evaluation: PortfolioEvaluation }) {
   if (w.incomplete.length > 0) {
     items.push(
       <>
-        {w.incomplete.length === 1 ? "1 ativo incompleto" : `${w.incomplete.length} ativos incompletos`} (
-        {tickers(w.incomplete)}).{" "}
+        {w.incomplete.length === 1
+          ? "1 ativo incompleto"
+          : `${w.incomplete.length} ativos incompletos`}{" "}
+        ({tickers(w.incomplete)}).{" "}
         <Link href="/questionario" className="underline underline-offset-4">
           Responder questionário
         </Link>
@@ -83,7 +89,10 @@ function Warnings({ evaluation }: { evaluation: PortfolioEvaluation }) {
   if (w.unverifiedCount > 0) {
     items.push(
       <>
-        {w.unverifiedCount === 1 ? "1 nota não verificada" : `${w.unverifiedCount} notas não verificadas`} (importadas).{" "}
+        {w.unverifiedCount === 1
+          ? "1 nota não verificada"
+          : `${w.unverifiedCount} notas não verificadas`}{" "}
+        (importadas).{" "}
         <Link href="/questionario" className="underline underline-offset-4">
           Revisar
         </Link>
@@ -119,7 +128,10 @@ function BondDetails({ a, today }: { a: EvaluatedAsset; today: string }) {
   if (!indexer && !maturityDate) return null;
   const projection = projectAtMaturity(a, today);
   return (
-    <div className="col-span-2 flex flex-col text-xs text-muted-foreground" data-testid="bond-details">
+    <div
+      className="col-span-2 flex flex-col text-xs text-muted-foreground"
+      data-testid="bond-details"
+    >
       <span>
         {indexer && <span className="text-foreground">{formatIndexerRate(indexer, rate)}</span>}
         {indexer && maturityDate && " · "}
@@ -139,7 +151,10 @@ function AssetRow({ a, color, today }: { a: EvaluatedAsset; color: string | null
   const status = deviationStatus(a.deviation);
   const hasTags = !!(a.asset.sector || a.asset.exposure || a.asset.tag);
   return (
-    <li aria-label={a.asset.ticker} className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 px-3 py-2 text-sm">
+    <li
+      aria-label={a.asset.ticker}
+      className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 px-3 py-2 text-sm"
+    >
       <AssetLogo
         ticker={a.asset.ticker}
         src={logoUrl(a.asset)}
@@ -170,7 +185,9 @@ function AssetRow({ a, color, today }: { a: EvaluatedAsset; color: string | null
         )}
         ideal {formatPct(a.idealPctOfPortfolio)} · atual {formatPct(a.currentPct)}
       </span>
-      <span className={cn("text-right text-xs tabular-nums", STATUS_CLASSES[status])}>{formatPp(a.deviation)}</span>
+      <span className={cn("text-right text-xs tabular-nums", STATUS_CLASSES[status])}>
+        {formatPp(a.deviation)}
+      </span>
       <BondDetails a={a} today={today} />
       {hasTags && (
         <div className="col-span-2 col-start-2 flex flex-wrap gap-1">
@@ -203,7 +220,10 @@ function ClassCard({
           <div className="flex items-center gap-2">
             <ClassDot color={c.assetClass.color} />
             <span className="min-w-0 flex-1 truncate font-medium">{c.assetClass.name}</span>
-            <span className={cn("text-sm font-medium tabular-nums", STATUS_CLASSES[status])} data-testid="class-deviation">
+            <span
+              className={cn("text-sm font-medium tabular-nums", STATUS_CLASSES[status])}
+              data-testid="class-deviation"
+            >
               {formatPp(c.deviation)}
             </span>
             <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -212,9 +232,15 @@ function ClassCard({
             <div
               className="h-2 rounded-full bg-primary"
               data-testid="class-bar"
-              style={{ width: width(c.currentPct), backgroundColor: c.assetClass.color ?? undefined }}
+              style={{
+                width: width(c.currentPct),
+                backgroundColor: c.assetClass.color ?? undefined,
+              }}
             />
-            <div className="absolute -top-1 h-4 w-0.5 bg-foreground" style={{ left: width(c.assetClass.target) }} />
+            <div
+              className="absolute -top-1 h-4 w-0.5 bg-foreground"
+              style={{ left: width(c.assetClass.target) }}
+            />
           </div>
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
@@ -337,7 +363,11 @@ function TagValue({
         </summary>
         <ul className="mx-3 mb-3 divide-y rounded-lg bg-muted/50 text-sm">
           {t.assets.map((a) => (
-            <li key={a.asset.id} aria-label={a.asset.ticker} className="flex items-center gap-2 px-3 py-2">
+            <li
+              key={a.asset.id}
+              aria-label={a.asset.ticker}
+              className="flex items-center gap-2 px-3 py-2"
+            >
               <ClassDot color={a.assetClass?.color ?? null} />
               <span className="min-w-0 flex-1 truncate font-medium">{a.asset.ticker}</span>
               {/* Inside a sector/exposure, the free tag tells the assets apart (e.g. EUA → S&P 500) (#35). */}
@@ -347,7 +377,9 @@ function TagValue({
                 </Badge>
               )}
               <span className="tabular-nums">{formatBRL(a.valueBRL)}</span>
-              <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{formatPct(a.currentPct)}</span>
+              <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
+                {formatPct(a.currentPct)}
+              </span>
             </li>
           ))}
         </ul>
@@ -371,7 +403,13 @@ function TagGroupCard({ g, limits }: { g: TagGroup; limits: TagLimit[] }) {
         </summary>
         <ul className="flex flex-col divide-y border-t">
           {g.items.map((t) => (
-            <TagValue key={t.tag} t={t} field={g.field} limits={limits} groupPctLabel={GROUP_PCT_LABELS[g.key]} />
+            <TagValue
+              key={t.tag}
+              t={t}
+              field={g.field}
+              limits={limits}
+              groupPctLabel={GROUP_PCT_LABELS[g.key]}
+            />
           ))}
         </ul>
       </details>
@@ -382,7 +420,10 @@ function TagGroupCard({ g, limits }: { g: TagGroup; limits: TagLimit[] }) {
 /** "x%", or "x% / máx. y%" when the tag has a limit (#27), highlighted when above it. */
 function TagPct({ t, field, limits }: { t: TagSummary; field: TagField; limits: TagLimit[] }) {
   const limit = tagLimitStatus(limits, field, t);
-  if (!limit) return <span className="w-14 text-right text-muted-foreground tabular-nums">{formatPct(t.pct)}</span>;
+  if (!limit)
+    return (
+      <span className="w-14 text-right text-muted-foreground tabular-nums">{formatPct(t.pct)}</span>
+    );
   return (
     <span
       className={cn(
@@ -412,11 +453,16 @@ export function AllocationDashboard({
   quotesUpdatedAt: Date | null;
   tagLimits?: TagLimit[];
 }) {
-  const scale = Math.max(...evaluation.classes.flatMap((c) => [c.currentPct, c.assetClass.target]), 0);
+  const scale = Math.max(
+    ...evaluation.classes.flatMap((c) => [c.currentPct, c.assetClass.target]),
+    0,
+  );
   const tagGroups = summarizeTagGroups(evaluation);
   const today = todayInSaoPaulo(new Date());
   const byClass = (id: number) =>
-    evaluation.assets.filter((a) => a.assetClass?.id === id).sort((x, y) => (y.valueBRL ?? 0) - (x.valueBRL ?? 0));
+    evaluation.assets
+      .filter((a) => a.assetClass?.id === id)
+      .sort((x, y) => (y.valueBRL ?? 0) - (x.valueBRL ?? 0));
 
   return (
     <section className="flex flex-col gap-5">
@@ -442,7 +488,13 @@ export function AllocationDashboard({
         <h2 className="font-semibold">Classes</h2>
         <ul className="flex flex-col gap-2">
           {evaluation.classes.map((c) => (
-            <ClassCard key={c.assetClass.id} c={c} assets={byClass(c.assetClass.id)} scale={scale} today={today} />
+            <ClassCard
+              key={c.assetClass.id}
+              c={c}
+              assets={byClass(c.assetClass.id)}
+              scale={scale}
+              today={today}
+            />
           ))}
         </ul>
       </section>

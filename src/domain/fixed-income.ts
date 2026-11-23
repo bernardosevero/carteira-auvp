@@ -22,7 +22,13 @@ function addYears(date: string, years: number): string {
 export type MaturityBucket = "matured" | "up_to_1y" | "1_to_3y" | "3_to_5y" | "over_5y";
 
 /** Display order, nearest maturity first. */
-export const MATURITY_BUCKETS: MaturityBucket[] = ["matured", "up_to_1y", "1_to_3y", "3_to_5y", "over_5y"];
+export const MATURITY_BUCKETS: MaturityBucket[] = [
+  "matured",
+  "up_to_1y",
+  "1_to_3y",
+  "3_to_5y",
+  "over_5y",
+];
 
 export const MATURITY_BUCKET_LABELS: Record<MaturityBucket, string> = {
   matured: "Vencido",

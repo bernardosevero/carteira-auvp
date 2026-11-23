@@ -36,4 +36,5 @@ export interface AssetSuggestions {
   note?: string;
 }
 
-export type SuggestionsResult = { ok: true; assets: AssetSuggestions[] } | { ok: false; error: string };
+export type SuggestionsResult =
+  { ok: true; assets: AssetSuggestions[] } | { ok: false; error: string };

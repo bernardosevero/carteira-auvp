@@ -8,14 +8,26 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { defaultTaxExempt } from "@/domain/fixed-income";
 import type { Asset, AssetClass } from "@/domain/types";
 import { formatBRL } from "@/lib/format";
 import { createAsset, updateAsset } from "./actions";
 import { DeleteAssetButton } from "./delete-asset-button";
 import type { TagSuggestions } from "./queries";
-import { assetFormSchema, INDEXER_LABELS, SOURCE_LABELS, type AssetFormInput, type AssetFormValues } from "./schema";
+import {
+  assetFormSchema,
+  INDEXER_LABELS,
+  SOURCE_LABELS,
+  type AssetFormInput,
+  type AssetFormValues,
+} from "./schema";
 
 const NO_CLASS = "none";
 const NO_INDEXER = "none";
@@ -42,7 +54,10 @@ function defaults(asset?: Asset): AssetFormInput {
     maturityDate: asset?.maturityDate ?? "",
     purchaseDate: asset?.purchaseDate ?? "",
     indexer: asset?.indexer ?? "",
-    rate: asset?.rate === null || asset?.rate === undefined ? "" : toText(Number((asset.rate * 100).toPrecision(12))),
+    rate:
+      asset?.rate === null || asset?.rate === undefined
+        ? ""
+        : toText(Number((asset.rate * 100).toPrecision(12))),
     taxExempt: asset?.taxExempt ?? defaultTaxExempt(asset?.type, asset?.ticker),
     minPurchase: toText(asset?.minPurchase ?? null),
   };
@@ -159,7 +174,9 @@ function ChoiceField({
                 <SelectItem value={OTHER}>Outro…</SelectItem>
               </SelectContent>
             </Select>
-            {custom && <Input aria-label={otherLabel} {...field} aria-invalid={fieldState.invalid} />}
+            {custom && (
+              <Input aria-label={otherLabel} {...field} aria-invalid={fieldState.invalid} />
+            )}
             {description && <FieldDescription>{description}</FieldDescription>}
             <FieldError errors={[fieldState.error]} />
           </Field>
@@ -197,13 +214,16 @@ export function AssetForm({
 
   // A new asset suggests the income-tax exemption from its type/ticker until the user ticks the box.
   useEffect(() => {
-    if (!asset && !form.getFieldState("taxExempt").isDirty) form.setValue("taxExempt", defaultTaxExempt(type, ticker));
+    if (!asset && !form.getFieldState("taxExempt").isDirty)
+      form.setValue("taxExempt", defaultTaxExempt(type, ticker));
   }, [asset, form, type, ticker]);
   // Sectors follow the class questionnaire; a class without one is offered every sector (#23).
   const questionnaire = classes.find((c) => String(c.id) === classId)?.questionnaire;
   const sectorOptions = questionnaire
     ? suggestions.sector[questionnaire]
-    : [...new Set(Object.values(suggestions.sector).flat())].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    : [...new Set(Object.values(suggestions.sector).flat())].sort((a, b) =>
+        a.localeCompare(b, "pt-BR"),
+      );
 
   // The action re-validates the raw input with the same schema.
   const onSubmit = form.handleSubmit(() => {
@@ -224,14 +244,22 @@ export function AssetForm({
       <FieldGroup>
         <TextField control={control} name="ticker" label="Ticker" />
         <TextField control={control} name="description" label="Descrição" />
-        <TextField control={control} name="type" label="Tipo" description="Ex.: Ação BR, FII, ETF EUA, Cripto" />
+        <TextField
+          control={control}
+          name="type"
+          label="Tipo"
+          description="Ex.: Ação BR, FII, ETF EUA, Cripto"
+        />
         <Controller
           name="classId"
           control={control}
           render={({ field }) => (
             <Field>
               <FieldLabel htmlFor="asset-classId">Classe</FieldLabel>
-              <Select value={field.value || NO_CLASS} onValueChange={(v) => field.onChange(v === NO_CLASS ? "" : v)}>
+              <Select
+                value={field.value || NO_CLASS}
+                onValueChange={(v) => field.onChange(v === NO_CLASS ? "" : v)}
+              >
                 <SelectTrigger id="asset-classId" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -307,7 +335,12 @@ export function AssetForm({
             />
             <div className="grid grid-cols-2 gap-4">
               <TextField control={control} name="quantity" label="Quantidade" inputMode="decimal" />
-              <TextField control={control} name="averagePrice" label="Preço médio" inputMode="decimal" />
+              <TextField
+                control={control}
+                name="averagePrice"
+                label="Preço médio"
+                inputMode="decimal"
+              />
             </div>
           </>
         )}
@@ -322,7 +355,10 @@ export function AssetForm({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor="asset-indexer">Indexador</FieldLabel>
-                    <Select value={field.value || NO_INDEXER} onValueChange={(v) => field.onChange(v === NO_INDEXER ? "" : v)}>
+                    <Select
+                      value={field.value || NO_INDEXER}
+                      onValueChange={(v) => field.onChange(v === NO_INDEXER ? "" : v)}
+                    >
                       <SelectTrigger id="asset-indexer" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -371,7 +407,9 @@ export function AssetForm({
                     checked={field.value}
                     onChange={(e) => field.onChange(e.target.checked)}
                   />
-                  <FieldLabel htmlFor="asset-taxExempt">Isento de IR (LCA, LCI, CRI, CRA)</FieldLabel>
+                  <FieldLabel htmlFor="asset-taxExempt">
+                    Isento de IR (LCA, LCI, CRI, CRA)
+                  </FieldLabel>
                 </Field>
               )}
             />
@@ -418,7 +456,9 @@ export function AssetForm({
           name="minPurchase"
           label="Compra mínima (R$)"
           description={
-            classMin ? `Vazio = o da classe (${classMin}); 0 = sem mínimo` : "Vazio = o da classe; 0 = sem mínimo"
+            classMin
+              ? `Vazio = o da classe (${classMin}); 0 = sem mínimo`
+              : "Vazio = o da classe; 0 = sem mínimo"
           }
           placeholder={classMin ? `${classMin} (classe)` : "Sem mínimo"}
           inputMode="decimal"

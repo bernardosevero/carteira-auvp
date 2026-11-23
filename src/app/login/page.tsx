@@ -33,7 +33,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const redirectTo = safeRedirectTarget(callbackUrl);
   if ((await auth())?.user) redirect(redirectTo);
 
-  const errorMessage = typeof error === "string" ? (ERROR_MESSAGES[error] ?? "Não foi possível entrar.") : null;
+  const errorMessage =
+    typeof error === "string" ? (ERROR_MESSAGES[error] ?? "Não foi possível entrar.") : null;
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">

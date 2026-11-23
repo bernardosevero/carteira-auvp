@@ -22,7 +22,8 @@ export function xsrfTokenFromCookie(cookie: string): string | undefined {
   // Not "next-auth.csrf-token": that one is NextAuth's own "token|hash" pair.
   const names = Object.keys(pairs);
   const name =
-    names.find((n) => n.toLowerCase().includes("xsrf")) ?? names.find((n) => ["csrf", "csrf-token", "_csrf"].includes(n.toLowerCase()));
+    names.find((n) => n.toLowerCase().includes("xsrf")) ??
+    names.find((n) => ["csrf", "csrf-token", "_csrf"].includes(n.toLowerCase()));
   if (!name || !pairs[name]) return undefined;
   try {
     return decodeURIComponent(pairs[name]);
@@ -80,7 +81,9 @@ export function jwtExpiry(token: string): Date | null {
   const payload = token.replace(/^Bearer\s+/i, "").split(".")[1];
   if (!payload) return null;
   try {
-    const { exp } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: unknown };
+    const { exp } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      exp?: unknown;
+    };
     return typeof exp === "number" ? new Date(exp * 1000) : null;
   } catch {
     return null;

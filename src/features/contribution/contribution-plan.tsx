@@ -3,7 +3,13 @@
 import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ContributionResultView } from "./contribution-result";
 import type { ContributionSuggestion } from "./queries";
 import type { RegisterAssetOption } from "./register-calc";
@@ -30,7 +36,8 @@ export function ContributionPlan({ suggestion }: { suggestion: ContributionSugge
       {dirty && (
         <div role="status" className="flex items-center gap-3 rounded-lg bg-muted p-3 text-sm">
           <span className="flex-1 text-muted-foreground">
-            A lista não muda enquanto você registra. Recalcule para ver a sugestão com a carteira atual.
+            A lista não muda enquanto você registra. Recalcule para ver a sugestão com a carteira
+            atual.
           </span>
           <Button variant="outline" size="sm" onClick={recalculate}>
             <RefreshCw />
@@ -38,23 +45,43 @@ export function ContributionPlan({ suggestion }: { suggestion: ContributionSugge
           </Button>
         </div>
       )}
-      <FrozenPlan key={frozen.round} suggestion={frozen.suggestion} onRegistered={() => setDirty(true)} />
+      <FrozenPlan
+        key={frozen.round}
+        suggestion={frozen.suggestion}
+        onRegistered={() => setDirty(true)}
+      />
     </div>
   );
 }
 
-function FrozenPlan({ suggestion, onRegistered }: { suggestion: ContributionSuggestion; onRegistered: () => void }) {
+function FrozenPlan({
+  suggestion,
+  onRegistered,
+}: {
+  suggestion: ContributionSuggestion;
+  onRegistered: () => void;
+}) {
   const byId = new Map(suggestion.assetOptions.map((o) => [o.id, o]));
   return (
     <ContributionResultView
       suggestion={suggestion}
       purchaseAction={(p) => {
         const option = byId.get(p.assetId);
-        return option && <RegisterLine option={option} suggestedQuantity={p.quantity} onRegistered={onRegistered} />;
+        return (
+          option && (
+            <RegisterLine
+              option={option}
+              suggestedQuantity={p.quantity}
+              onRegistered={onRegistered}
+            />
+          )
+        );
       }}
     >
       <OutsidePurchases
-        options={suggestion.assetOptions.filter((o) => !suggestion.result.purchases.some((p) => p.assetId === o.id))}
+        options={suggestion.assetOptions.filter(
+          (o) => !suggestion.result.purchases.some((p) => p.assetId === o.id),
+        )}
         onRegistered={onRegistered}
       />
     </ContributionResultView>
@@ -62,7 +89,13 @@ function FrozenPlan({ suggestion, onRegistered }: { suggestion: ContributionSugg
 }
 
 /** Purchases of assets the suggestion did not include, also registered one at a time. */
-function OutsidePurchases({ options, onRegistered }: { options: RegisterAssetOption[]; onRegistered: () => void }) {
+function OutsidePurchases({
+  options,
+  onRegistered,
+}: {
+  options: RegisterAssetOption[];
+  onRegistered: () => void;
+}) {
   const [added, setAdded] = useState<RegisterAssetOption[]>([]);
   const addable = options.filter((o) => !added.some((a) => a.id === o.id));
   if (options.length === 0) return null;
@@ -72,7 +105,11 @@ function OutsidePurchases({ options, onRegistered }: { options: RegisterAssetOpt
       {added.length > 0 && (
         <ul className="flex flex-col divide-y rounded-xl border">
           {added.map((option) => (
-            <li key={option.id} aria-label={option.ticker} className="flex flex-col gap-2 p-3 text-sm">
+            <li
+              key={option.id}
+              aria-label={option.ticker}
+              className="flex flex-col gap-2 p-3 text-sm"
+            >
               <span className="font-medium">{option.ticker}</span>
               <RegisterLine
                 option={option}

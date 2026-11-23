@@ -10,7 +10,11 @@ import type {
 } from "./types";
 
 /** Price of 1 unit in BRL; null without a quote (or without the exchange rate for USD). */
-function priceInBRL(asset: Asset, quotes: Record<string, Quote>, usdBrl: number | null): number | null {
+function priceInBRL(
+  asset: Asset,
+  quotes: Record<string, Quote>,
+  usdBrl: number | null,
+): number | null {
   if (asset.source === "Manual" || !asset.quoteId) return null;
   const quote = quotes[asset.quoteId];
   if (!quote) return null;
@@ -56,15 +60,30 @@ export function evaluatePortfolio(input: PortfolioInput): PortfolioEvaluation {
     }
     if (!asset.acceptsContribution) weight = 0;
 
-    return { asset, assetClass, priceBRL, valueBRL, score, scoreOrigin, missing, weight, eligible: weight > 0 };
+    return {
+      asset,
+      assetClass,
+      priceBRL,
+      valueBRL,
+      score,
+      scoreOrigin,
+      missing,
+      weight,
+      eligible: weight > 0,
+    };
   });
 
   const totalValue = partial.reduce((sum, a) => sum + (a.valueBRL ?? 0), 0);
-  const pctOf = (value: number | null) => (totalValue > 0 && value !== null ? value / totalValue : 0);
+  const pctOf = (value: number | null) =>
+    totalValue > 0 && value !== null ? value / totalValue : 0;
 
   const weightSumByClass = new Map<number, number>();
   for (const a of partial) {
-    if (a.assetClass) weightSumByClass.set(a.assetClass.id, (weightSumByClass.get(a.assetClass.id) ?? 0) + a.weight);
+    if (a.assetClass)
+      weightSumByClass.set(
+        a.assetClass.id,
+        (weightSumByClass.get(a.assetClass.id) ?? 0) + a.weight,
+      );
   }
 
   const evaluatedAssets: EvaluatedAsset[] = partial.map((a) => {
@@ -72,7 +91,13 @@ export function evaluatePortfolio(input: PortfolioInput): PortfolioEvaluation {
     const idealPctOfClass = weightSum > 0 ? a.weight / weightSum : 0;
     const idealPctOfPortfolio = (a.assetClass?.target ?? 0) * idealPctOfClass;
     const currentPct = pctOf(a.valueBRL);
-    return { ...a, idealPctOfClass, idealPctOfPortfolio, currentPct, deviation: currentPct - idealPctOfPortfolio };
+    return {
+      ...a,
+      idealPctOfClass,
+      idealPctOfPortfolio,
+      currentPct,
+      deviation: currentPct - idealPctOfPortfolio,
+    };
   });
 
   const evaluatedClasses: EvaluatedClass[] = classes.map((assetClass: AssetClass) => {

@@ -85,9 +85,13 @@ export const AUVP_RULES: AuvpRule[] = [
     defaultThreshold: 5,
     // Revenue OR earnings 5-year CAGR above the threshold, latest year with data.
     evaluate: (data, t) => {
-      const latest = [...data.years].reverse().find((y) => y.revenueCagr5y !== null || y.earningsCagr5y !== null);
+      const latest = [...data.years]
+        .reverse()
+        .find((y) => y.revenueCagr5y !== null || y.earningsCagr5y !== null);
       if (!latest) return null;
-      const growing = [latest.revenueCagr5y, latest.earningsCagr5y].some((v) => v !== null && v > t);
+      const growing = [latest.revenueCagr5y, latest.earningsCagr5y].some(
+        (v) => v !== null && v > t,
+      );
       return {
         answer: growing ? "yes" : "no",
         evidence: `CAGR 5 anos (${latest.year}): receita ${pct(latest.revenueCagr5y)}, lucro ${pct(latest.earningsCagr5y)} ${growing ? ">" : "≤"} ${num(t)}%`,
@@ -180,7 +184,9 @@ export function suggestAnswers(
   const suggestions: AnswerSuggestion[] = [];
   for (const question of questions) {
     const rule = AUVP_RULES.find(
-      (r) => r.questionnaire === question.questionnaire && normalize(r.criterion) === normalize(question.criterion),
+      (r) =>
+        r.questionnaire === question.questionnaire &&
+        normalize(r.criterion) === normalize(question.criterion),
     );
     const verdict = rule?.evaluate(data, thresholdFrom(question.text, rule.defaultThreshold));
     if (verdict) suggestions.push({ questionId: question.id, ...verdict });
@@ -195,7 +201,11 @@ export function thresholdFrom(text: string, fallback: number): number {
 }
 
 const normalize = (s: string) =>
-  s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toUpperCase();
+  s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .trim()
+    .toUpperCase();
 
 function lastValues(years: AuvpYear[], pick: (y: AuvpYear) => number | null) {
   return years

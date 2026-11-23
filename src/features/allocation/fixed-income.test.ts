@@ -2,12 +2,25 @@ import { describe, expect, it } from "vitest";
 import { evaluatePortfolio } from "@/domain/allocation";
 import { makeAsset, makeClass, makeInput, makeQuote } from "@/domain/test-helpers";
 import type { Asset } from "@/domain/types";
-import { groupByMaturity, investedAmount, projectAtMaturity, todayInSaoPaulo } from "./fixed-income";
+import {
+  groupByMaturity,
+  investedAmount,
+  projectAtMaturity,
+  todayInSaoPaulo,
+} from "./fixed-income";
 
 const today = "2026-11-03";
 const fixed = makeClass({ name: "Renda Fixa", target: 1 });
 const bond = (ticker: string, manualValue: number, extra: Partial<Asset>) =>
-  makeAsset({ ticker, classId: fixed.id, source: "Manual", quoteId: null, quantity: 1, manualValue, ...extra });
+  makeAsset({
+    ticker,
+    classId: fixed.id,
+    source: "Manual",
+    quoteId: null,
+    quantity: 1,
+    manualValue,
+    ...extra,
+  });
 
 const evaluation = evaluatePortfolio(
   makeInput({
@@ -16,12 +29,27 @@ const evaluation = evaluatePortfolio(
       // Worked example of the PR: 10.000 today, 12% a.a., 365 days → 11.200 gross;
       // applied 9.500 on 2026-05-07 (545 days to maturity → 17,5%): IR 0,175 × 1.700 = 297,50 → 10.902,50 net.
       bond("CDB-PRE", 10_000, {
-        indexer: "pre", rate: 0.12, maturityDate: "2027-11-03", purchaseDate: "2026-05-07", averagePrice: 9_500, taxExempt: false,
+        indexer: "pre",
+        rate: 0.12,
+        maturityDate: "2027-11-03",
+        purchaseDate: "2026-05-07",
+        averagePrice: 9_500,
+        taxExempt: false,
       }),
       bond("LCA-PRE", 5_000, {
-        indexer: "pre", rate: 0.1, maturityDate: "2028-11-02", purchaseDate: "2025-11-03", averagePrice: 4_500, taxExempt: true,
+        indexer: "pre",
+        rate: 0.1,
+        maturityDate: "2028-11-02",
+        purchaseDate: "2025-11-03",
+        averagePrice: 4_500,
+        taxExempt: true,
       }),
-      bond("LCI-IPCA", 3_000, { indexer: "ipca", rate: 0.06, maturityDate: "2032-01-01", taxExempt: true }),
+      bond("LCI-IPCA", 3_000, {
+        indexer: "ipca",
+        rate: 0.06,
+        maturityDate: "2032-01-01",
+        taxExempt: true,
+      }),
       bond("VENCIDO", 1_000, { indexer: "pre", rate: 0.1, maturityDate: "2026-10-01" }),
       makeAsset({ ticker: "AUPO11", classId: fixed.id, quantity: 10 }),
     ],
@@ -56,7 +84,9 @@ describe("groupByMaturity", () => {
       fixedValue,
       today,
     );
-    expect(groups.map((g) => [g.label, g.assets.map((a) => a.asset.ticker), g.valueBRL, g.pct])).toEqual([
+    expect(
+      groups.map((g) => [g.label, g.assets.map((a) => a.asset.ticker), g.valueBRL, g.pct]),
+    ).toEqual([
       ["Vencido", ["VENCIDO"], 1_000, 0.05],
       ["Até 1 ano", ["CDB-PRE"], 10_000, 0.5],
       ["1–3 anos", ["LCA-PRE"], 5_000, 0.25],

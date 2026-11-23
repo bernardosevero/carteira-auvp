@@ -6,7 +6,8 @@ import { getQuotesWith, type GetQuotesOptions, type QuoteStore } from "./cache";
 import { defaultFetcher, type QuoteRequest } from "./providers";
 
 const dbStore: QuoteStore = {
-  read: (ids) => (ids.length ? db.select().from(quotes).where(inArray(quotes.id, ids)) : Promise.resolve([])),
+  read: (ids) =>
+    ids.length ? db.select().from(quotes).where(inArray(quotes.id, ids)) : Promise.resolve([]),
   async write(rows) {
     await db.transaction(async (tx) => {
       for (const row of rows) {
@@ -29,7 +30,10 @@ export function quoteRequestsFor(list: Pick<Asset, "source" | "quoteId">[]): Quo
  * Quotes by id, served from the `quotes` table when younger than 15 minutes
  * and refetched otherwise (or always, with `force`). "USDBRL" is the exchange rate.
  */
-export async function getQuotes(ids: string[], options?: GetQuotesOptions): Promise<Record<string, Quote>> {
+export async function getQuotes(
+  ids: string[],
+  options?: GetQuotesOptions,
+): Promise<Record<string, Quote>> {
   const wanted = new Set(ids);
   const rows = await db
     .select({ source: assets.source, quoteId: assets.quoteId })

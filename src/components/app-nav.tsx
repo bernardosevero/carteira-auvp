@@ -36,7 +36,7 @@ export function AppNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex flex-col items-center gap-1 px-1 py-2 text-[11px] text-muted-foreground transition-colors md:flex-row md:gap-2 md:px-3 md:py-3 md:text-sm",
-                  active ? "text-foreground font-medium" : "hover:text-foreground",
+                  active ? "font-medium text-foreground" : "hover:text-foreground",
                 )}
               >
                 <Icon className="size-5 md:size-4" aria-hidden />

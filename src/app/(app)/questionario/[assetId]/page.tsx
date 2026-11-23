@@ -5,7 +5,9 @@ import { AuvpLink } from "@/components/asset-chips";
 import { AnswerForm } from "@/features/questionnaire/answer-form";
 import { getAssetQuestionnaire } from "@/features/questionnaire/queries";
 
-export default async function AssetQuestionnairePage({ params }: PageProps<"/questionario/[assetId]">) {
+export default async function AssetQuestionnairePage({
+  params,
+}: PageProps<"/questionario/[assetId]">) {
   const id = Number((await params).assetId);
   const data = Number.isInteger(id) ? await getAssetQuestionnaire(id) : null;
   if (!data) notFound();

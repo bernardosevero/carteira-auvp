@@ -40,7 +40,12 @@ function DeleteTagLimitButton({ limit }: { limit: TagLimit }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {/* The row name stays out of the label: e2e matches names by substring. */}
-        <Button variant="ghost" size="icon-sm" aria-label="Excluir limite" title={`Excluir limite de ${limit.value}`}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Excluir limite"
+          title={`Excluir limite de ${limit.value}`}
+        >
           <Trash2 />
         </Button>
       </DialogTrigger>
@@ -63,7 +68,13 @@ function DeleteTagLimitButton({ limit }: { limit: TagLimit }) {
 }
 
 /** "Limites por tag" (#27): caps per sector/exposure/tag value, below the class targets. */
-export function TagLimitList({ limits, values }: { limits: TagLimit[]; values: Record<TagField, string[]> }) {
+export function TagLimitList({
+  limits,
+  values,
+}: {
+  limits: TagLimit[];
+  values: Record<TagField, string[]>;
+}) {
   return (
     <section aria-labelledby="tag-limits-title" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -80,15 +91,21 @@ export function TagLimitList({ limits, values }: { limits: TagLimit[]; values: R
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        Teto do patrimônio por setor, exposição ou tag. Ao atingir o teto, o aporte vai para os outros ativos da
-        classe; nunca sugere venda.
+        Teto do patrimônio por setor, exposição ou tag. Ao atingir o teto, o aporte vai para os
+        outros ativos da classe; nunca sugere venda.
       </p>
       {limits.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-3 text-sm text-muted-foreground">Nenhum limite.</p>
+        <p className="rounded-xl border border-dashed p-3 text-sm text-muted-foreground">
+          Nenhum limite.
+        </p>
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border">
           {limits.map((limit) => (
-            <li key={limit.id} aria-label={`${limit.value} (${TAG_FIELD_LABELS[limit.field]})`} className="flex items-center gap-2 p-3">
+            <li
+              key={limit.id}
+              aria-label={`${limit.value} (${TAG_FIELD_LABELS[limit.field]})`}
+              className="flex items-center gap-2 p-3"
+            >
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{limit.value}</p>
                 <Badge variant="secondary" className="mt-1">
@@ -102,7 +119,12 @@ export function TagLimitList({ limits, values }: { limits: TagLimit[]; values: R
                 limit={limit}
                 values={values}
                 trigger={
-                  <Button variant="ghost" size="icon-sm" aria-label="Editar limite" title={`Editar limite de ${limit.value}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Editar limite"
+                    title={`Editar limite de ${limit.value}`}
+                  >
                     <Pencil />
                   </Button>
                 }

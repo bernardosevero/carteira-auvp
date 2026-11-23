@@ -32,7 +32,12 @@ export async function getQuotesWith(
 
   const stale = unique.filter((r) => {
     const quote = stored.get(r.id);
-    return force || !quote || quote.status !== "ok" || now.getTime() - quote.updatedAt.getTime() >= QUOTE_TTL_MS;
+    return (
+      force ||
+      !quote ||
+      quote.status !== "ok" ||
+      now.getTime() - quote.updatedAt.getTime() >= QUOTE_TTL_MS
+    );
   });
 
   if (stale.length > 0) {
@@ -51,5 +56,7 @@ export async function getQuotesWith(
     for (const quote of updates) stored.set(quote.id, quote);
   }
 
-  return Object.fromEntries(unique.flatMap((r) => (stored.has(r.id) ? [[r.id, stored.get(r.id)!]] : [])));
+  return Object.fromEntries(
+    unique.flatMap((r) => (stored.has(r.id) ? [[r.id, stored.get(r.id)!]] : [])),
+  );
 }

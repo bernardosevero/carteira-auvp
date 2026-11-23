@@ -70,7 +70,10 @@ export async function deleteClass(id: number): Promise<ActionResult> {
   await requireUser();
   const [{ n }] = await db.select({ n: count() }).from(assets).where(eq(assets.classId, id));
   if (n > 0) {
-    return { ok: false, error: `Não é possível excluir: ${n} ${n === 1 ? "ativo pertence" : "ativos pertencem"} a esta classe` };
+    return {
+      ok: false,
+      error: `Não é possível excluir: ${n} ${n === 1 ? "ativo pertence" : "ativos pertencem"} a esta classe`,
+    };
   }
   await db.delete(classes).where(eq(classes.id, id));
   revalidatePath("/", "layout");
@@ -86,7 +89,8 @@ async function saveTagLimit(input: TagLimitFormInput, id?: number): Promise<Acti
     if (id === undefined) await db.insert(tagLimits).values(parsed.data);
     else await db.update(tagLimits).set(parsed.data).where(eq(tagLimits.id, id));
   } catch (error) {
-    if (isUniqueViolation(error)) return { ok: false, error: "Já existe um limite para esse valor" };
+    if (isUniqueViolation(error))
+      return { ok: false, error: "Já existe um limite para esse valor" };
     throw error;
   }
   revalidatePath("/", "layout");

@@ -20,16 +20,25 @@ export type CredentialStore = {
 };
 
 /** Works with the app's db and with the one the login script opens. */
-export function dbCredentialStore(db: PostgresJsDatabase<Record<string, unknown>>): CredentialStore {
+export function dbCredentialStore(
+  db: PostgresJsDatabase<Record<string, unknown>>,
+): CredentialStore {
   return {
-    read: async (module) => (await db.select().from(auvpCredentials).where(eq(auvpCredentials.module, module)))[0],
+    read: async (module) =>
+      (await db.select().from(auvpCredentials).where(eq(auvpCredentials.module, module)))[0],
     readAll: () => db.select().from(auvpCredentials),
     save: async (credential) => {
       const row = { ...credential, rejectedAt: null };
-      await db.insert(auvpCredentials).values(row).onConflictDoUpdate({ target: auvpCredentials.module, set: row });
+      await db
+        .insert(auvpCredentials)
+        .values(row)
+        .onConflictDoUpdate({ target: auvpCredentials.module, set: row });
     },
     markRejected: async (module, at) => {
-      await db.update(auvpCredentials).set({ rejectedAt: at }).where(eq(auvpCredentials.module, module));
+      await db
+        .update(auvpCredentials)
+        .set({ rejectedAt: at })
+        .where(eq(auvpCredentials.module, module));
     },
   };
 }

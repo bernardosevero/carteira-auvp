@@ -69,7 +69,9 @@ export function QuestionnaireOverview({
         </div>
 
         {QUESTIONNAIRE_TABS.map((t) => {
-          const items = lists[t.value].filter((i) => !pendingOnly || i.evaluation.origin !== "answers");
+          const items = lists[t.value].filter(
+            (i) => !pendingOnly || i.evaluation.origin !== "answers",
+          );
           return (
             <TabsContent key={t.value} value={t.value} className="mt-2">
               {items.length === 0 ? (
@@ -77,7 +79,10 @@ export function QuestionnaireOverview({
               ) : (
                 <ul className="flex flex-col divide-y rounded-xl border">
                   {items.map(({ asset, className, classColor, logoUrl, evaluation }) => (
-                    <li key={asset.id} className="flex items-center transition-colors hover:bg-muted/50">
+                    <li
+                      key={asset.id}
+                      className="flex items-center transition-colors hover:bg-muted/50"
+                    >
                       <Link
                         href={`/questionario/${asset.id}`}
                         aria-label={asset.ticker}
@@ -88,12 +93,17 @@ export function QuestionnaireOverview({
                           <p className="font-medium">{asset.ticker}</p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                             <span>{className}</span>
-                            <Badge variant={ORIGIN_VARIANT[evaluation.origin]} data-testid="score-origin">
+                            <Badge
+                              variant={ORIGIN_VARIANT[evaluation.origin]}
+                              data-testid="score-origin"
+                            >
                               {ORIGIN_LABELS[evaluation.origin]}
                             </Badge>
                             {evaluation.missing > 0 && (
                               <span>
-                                {evaluation.missing === 1 ? "falta 1 resposta" : `faltam ${evaluation.missing} respostas`}
+                                {evaluation.missing === 1
+                                  ? "falta 1 resposta"
+                                  : `faltam ${evaluation.missing} respostas`}
                               </span>
                             )}
                           </div>
@@ -103,7 +113,10 @@ export function QuestionnaireOverview({
                         </span>
                         <ChevronRight className="size-4 text-muted-foreground" />
                       </Link>
-                      <AuvpLink asset={asset} className="w-10 shrink-0 items-center justify-center self-stretch" />
+                      <AuvpLink
+                        asset={asset}
+                        className="w-10 shrink-0 items-center justify-center self-stretch"
+                      />
                     </li>
                   ))}
                 </ul>

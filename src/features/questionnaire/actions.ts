@@ -27,7 +27,10 @@ const done = (): ActionResult => {
 };
 
 /** Replaces the asset's answers to its class questionnaire (unanswered questions are cleared). */
-export async function saveAnswers(assetId: number, input: Record<string, AnswerValue>): Promise<ActionResult> {
+export async function saveAnswers(
+  assetId: number,
+  input: Record<string, AnswerValue>,
+): Promise<ActionResult> {
   await requireUser();
   const parsed = answersSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Respostas inválidas" };
@@ -41,7 +44,9 @@ export async function saveAnswers(assetId: number, input: Record<string, AnswerV
 
   await db.transaction(async (tx) => {
     if (questionIds.length) {
-      await tx.delete(answers).where(and(eq(answers.assetId, assetId), inArray(answers.questionId, questionIds)));
+      await tx
+        .delete(answers)
+        .where(and(eq(answers.assetId, assetId), inArray(answers.questionId, questionIds)));
     }
     if (rows.length) await tx.insert(answers).values(rows);
   });
@@ -64,10 +69,14 @@ export async function previewAuvpSuggestions(assetId: number): Promise<Suggestio
  * Preview for every asset of the questionnaire with unanswered questions, one at a time
  * (one user's volume on the Analítica). A session error stops it; other errors become a note.
  */
-export async function previewAuvpSuggestionsForIncomplete(questionnaire: Questionnaire): Promise<SuggestionsResult> {
+export async function previewAuvpSuggestionsForIncomplete(
+  questionnaire: Questionnaire,
+): Promise<SuggestionsResult> {
   await requireUser();
   if (!isQuestionnaire(questionnaire)) return { ok: false, error: "Questionário inválido" };
-  const incomplete = (await listQuestionnaireAssets(questionnaire)).filter((a) => a.evaluation.missing > 0);
+  const incomplete = (await listQuestionnaireAssets(questionnaire)).filter(
+    (a) => a.evaluation.missing > 0,
+  );
   const now = new Date();
   const result: AssetSuggestions[] = [];
   for (const { asset } of incomplete) {
@@ -77,14 +86,21 @@ export async function previewAuvpSuggestionsForIncomplete(questionnaire: Questio
       result.push(await suggestForAsset(data, now));
     } catch (error) {
       if (isSessionError(error)) return { ok: false, error: auvpErrorMessage(error) };
-      result.push({ assetId: asset.id, ticker: asset.ticker, rows: [], note: auvpErrorMessage(error) });
+      result.push({
+        assetId: asset.id,
+        ticker: asset.ticker,
+        rows: [],
+        note: auvpErrorMessage(error),
+      });
     }
   }
   return { ok: true, assets: result };
 }
 
 /** Saves only the rows ticked in the preview; other answers of the asset stay as they are. */
-export async function applyAuvpAnswers(input: Record<string, Record<string, AnswerValue>>): Promise<ActionResult> {
+export async function applyAuvpAnswers(
+  input: Record<string, Record<string, AnswerValue>>,
+): Promise<ActionResult> {
   await requireUser();
   const parsed = auvpAnswersSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Respostas inválidas" };
@@ -95,14 +111,18 @@ export async function applyAuvpAnswers(input: Record<string, Record<string, Answ
     if (!data) return { ok: false, error: "Ativo sem questionário" };
     const questionIds = new Set(data.questions.map((q) => q.id));
     for (const [questionKey, answer] of Object.entries(picked)) {
-      if (questionIds.has(Number(questionKey))) rows.push({ assetId: data.asset.id, questionId: Number(questionKey), answer });
+      if (questionIds.has(Number(questionKey)))
+        rows.push({ assetId: data.asset.id, questionId: Number(questionKey), answer });
     }
   }
   if (rows.length) {
     await db
       .insert(answers)
       .values(rows)
-      .onConflictDoUpdate({ target: [answers.assetId, answers.questionId], set: { answer: sql`excluded.answer` } });
+      .onConflictDoUpdate({
+        target: [answers.assetId, answers.questionId],
+        set: { answer: sql`excluded.answer` },
+      });
   }
   return done();
 }
@@ -115,7 +135,10 @@ export async function saveImportedScore(assetId: number, input: string): Promise
   return done();
 }
 
-export async function createQuestion(questionnaire: Questionnaire, input: QuestionFormInput): Promise<ActionResult> {
+export async function createQuestion(
+  questionnaire: Questionnaire,
+  input: QuestionFormInput,
+): Promise<ActionResult> {
   await requireUser();
   const parsed = questionFormSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -152,7 +175,10 @@ export async function moveQuestion(id: number, direction: "up" | "down"): Promis
     if (to < 0 || to >= list.length) return;
     [list[from], list[to]] = [list[to], list[from]];
     for (const [i, q] of list.entries()) {
-      await tx.update(questions).set({ sortOrder: i + 1 }).where(eq(questions.id, q.id));
+      await tx
+        .update(questions)
+        .set({ sortOrder: i + 1 })
+        .where(eq(questions.id, q.id));
     }
   });
   return done();

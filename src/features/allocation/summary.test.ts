@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { evaluatePortfolio } from "@/domain/allocation";
 import { makeAsset, makeClass, makeInput, makeQuote, makeTagLimit } from "@/domain/test-helpers";
-import { allocationWarnings, deviationStatus, summarizeTagGroups, summarizeTags, tagLimitStatus } from "./summary";
+import {
+  allocationWarnings,
+  deviationStatus,
+  summarizeTagGroups,
+  summarizeTags,
+  tagLimitStatus,
+} from "./summary";
 
 describe("deviationStatus", () => {
   it("highlights only beyond ±2 pp", () => {
@@ -13,26 +19,65 @@ describe("deviationStatus", () => {
 });
 
 describe("summaries", () => {
-  const stocks = makeClass({ name: "Ações", target: 0.5, mode: "questionnaire", questionnaire: "stocks" });
+  const stocks = makeClass({
+    name: "Ações",
+    target: 0.5,
+    mode: "questionnaire",
+    questionnaire: "stocks",
+  });
   const fixed = makeClass({ name: "RF", target: 0.4 });
   const evaluation = evaluatePortfolio(
     makeInput({
       classes: [stocks, fixed],
       assets: [
-        makeAsset({ ticker: "IVVB11", classId: stocks.id, quantity: 1, tag: "S&P 500", exposure: "EUA", importedScore: 1 }),
-        makeAsset({ ticker: "VOO", classId: stocks.id, source: "US", quantity: 1, tag: "S&P 500", exposure: "EUA" }),
-        makeAsset({ ticker: "LCA", classId: fixed.id, source: "Manual", quoteId: null, manualValue: 100, tag: "Pós CDI" }),
+        makeAsset({
+          ticker: "IVVB11",
+          classId: stocks.id,
+          quantity: 1,
+          tag: "S&P 500",
+          exposure: "EUA",
+          importedScore: 1,
+        }),
+        makeAsset({
+          ticker: "VOO",
+          classId: stocks.id,
+          source: "US",
+          quantity: 1,
+          tag: "S&P 500",
+          exposure: "EUA",
+        }),
+        makeAsset({
+          ticker: "LCA",
+          classId: fixed.id,
+          source: "Manual",
+          quoteId: null,
+          manualValue: 100,
+          tag: "Pós CDI",
+        }),
         makeAsset({ ticker: "SEMTAG", classId: null, quantity: 1 }),
       ],
-      quotes: { IVVB11: makeQuote("IVVB11", 300), VOO: makeQuote("VOO", 100, "USD"), SEMTAG: makeQuote("SEMTAG", 100) },
+      quotes: {
+        IVVB11: makeQuote("IVVB11", 300),
+        VOO: makeQuote("VOO", 100, "USD"),
+        SEMTAG: makeQuote("SEMTAG", 100),
+      },
       usdBrl: 5,
     }),
   );
 
   it("sums value and share per tag, listing its assets by value", () => {
     const tags = summarizeTags(evaluation);
-    expect(tags.map(({ assets, ...t }) => ({ ...t, tickers: assets.map((a) => a.asset.ticker) }))).toEqual([
-      { tag: "S&P 500", valueBRL: 800, pct: 0.8, groupPct: 800 / 900, count: 2, tickers: ["VOO", "IVVB11"] },
+    expect(
+      tags.map(({ assets, ...t }) => ({ ...t, tickers: assets.map((a) => a.asset.ticker) })),
+    ).toEqual([
+      {
+        tag: "S&P 500",
+        valueBRL: 800,
+        pct: 0.8,
+        groupPct: 800 / 900,
+        count: 2,
+        tickers: ["VOO", "IVVB11"],
+      },
       { tag: "Pós CDI", valueBRL: 100, pct: 0.1, groupPct: 100 / 900, count: 1, tickers: ["LCA"] },
     ]);
   });
@@ -40,7 +85,9 @@ describe("summaries", () => {
   it("groups exposures and tags, skipping empty groups", () => {
     const groups = summarizeTagGroups(evaluation);
     expect(groups.map((g) => g.key)).toEqual(["exposure", "tag"]);
-    expect(groups[0].items).toMatchObject([{ tag: "EUA", valueBRL: 800, pct: 0.8, groupPct: 1, count: 2 }]);
+    expect(groups[0].items).toMatchObject([
+      { tag: "EUA", valueBRL: 800, pct: 0.8, groupPct: 1, count: 2 },
+    ]);
   });
 
   it("collects the warnings", () => {
@@ -59,7 +106,10 @@ describe("tagLimitStatus", () => {
 
   it("finds the limit by field and value and flags a share above it", () => {
     expect(tagLimitStatus(limits, "exposure", gold)).toEqual({ maxPct: 0.05, over: true });
-    expect(tagLimitStatus(limits, "exposure", { ...gold, pct: 0.05 })).toEqual({ maxPct: 0.05, over: false });
+    expect(tagLimitStatus(limits, "exposure", { ...gold, pct: 0.05 })).toEqual({
+      maxPct: 0.05,
+      over: false,
+    });
   });
 
   it("is null without a limit for that field and value", () => {
@@ -69,8 +119,18 @@ describe("tagLimitStatus", () => {
 });
 
 describe("sector groups (#23)", () => {
-  const stocks = makeClass({ name: "Ações", target: 0.4, mode: "questionnaire", questionnaire: "stocks" });
-  const fiis = makeClass({ name: "FIIs", target: 0.4, mode: "questionnaire", questionnaire: "real_estate" });
+  const stocks = makeClass({
+    name: "Ações",
+    target: 0.4,
+    mode: "questionnaire",
+    questionnaire: "stocks",
+  });
+  const fiis = makeClass({
+    name: "FIIs",
+    target: 0.4,
+    mode: "questionnaire",
+    questionnaire: "real_estate",
+  });
   const other = makeClass({ name: "Outros", target: 0.2 });
   const asset = (ticker: string, classId: number, sector: string | null) =>
     makeAsset({ ticker, classId, quantity: 1, sector, importedScore: 1 });
@@ -101,7 +161,11 @@ describe("sector groups (#23)", () => {
   const group = (key: string) => groups.find((g) => g.key === key)!;
 
   it("splits sectors by the class questionnaire, in stocks, FIIs, other order", () => {
-    expect(groups.map((g) => g.key)).toEqual(["sector_stocks", "sector_real_estate", "sector_other"]);
+    expect(groups.map((g) => g.key)).toEqual([
+      "sector_stocks",
+      "sector_real_estate",
+      "sector_other",
+    ]);
     expect(group("sector_stocks").items.map((t) => t.tag)).toEqual(["Energia elétrica", "Bancos"]);
     expect(group("sector_real_estate").items.map((t) => t.tag)).toEqual(["Logística", "Shopping"]);
     expect(group("sector_other").items.map((t) => t.tag)).toEqual(["Logística"]);
@@ -117,7 +181,9 @@ describe("sector groups (#23)", () => {
   });
 
   it("never lists a sector-side asset in another side", () => {
-    const tickers = groups.flatMap((g) => g.items.flatMap((t) => t.assets.map((a) => a.asset.ticker)));
+    const tickers = groups.flatMap((g) =>
+      g.items.flatMap((t) => t.assets.map((a) => a.asset.ticker)),
+    );
     expect(new Set(tickers).size).toBe(tickers.length);
   });
 });

@@ -8,21 +8,29 @@ describe("registerLineSchema", () => {
       quantity: 14,
       price: 14.4,
     });
-    expect(registerLineSchema.parse({ assetId: 7, quantity: "1.000,5", price: 1 }).quantity).toBe(1000.5);
+    expect(registerLineSchema.parse({ assetId: 7, quantity: "1.000,5", price: 1 }).quantity).toBe(
+      1000.5,
+    );
   });
 
   it("rejects empty, zero and negative values", () => {
     const message = (input: Parameters<typeof registerLineSchema.safeParse>[0]) =>
       registerLineSchema.safeParse(input).error?.issues[0].message;
-    expect(message({ assetId: 7, quantity: "0", price: "10" })).toBe("Quantidade deve ser maior que zero");
+    expect(message({ assetId: 7, quantity: "0", price: "10" })).toBe(
+      "Quantidade deve ser maior que zero",
+    );
     expect(message({ assetId: 7, quantity: "", price: "10" })).toBe("Quantidade inválido");
     expect(message({ assetId: 7, quantity: "abc", price: "10" })).toBe("Quantidade inválido");
-    expect(message({ assetId: 7, quantity: "2", price: "-1" })).toBe("Preço deve ser maior que zero");
+    expect(message({ assetId: 7, quantity: "2", price: "-1" })).toBe(
+      "Preço deve ser maior que zero",
+    );
     expect(message({ assetId: 7, quantity: 2, price: 0 })).toBe("Preço deve ser maior que zero");
   });
 
   it("takes a single line, not a list", () => {
-    expect(registerLineSchema.safeParse([{ assetId: 7, quantity: "1", price: "1" }]).success).toBe(false);
+    expect(registerLineSchema.safeParse([{ assetId: 7, quantity: "1", price: "1" }]).success).toBe(
+      false,
+    );
   });
 });
 

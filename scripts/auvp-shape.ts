@@ -21,11 +21,16 @@ function describe(value: unknown): Shape {
   if (value === null) return "null";
   if (Array.isArray(value)) {
     // One merged shape per array: element shapes differ only by optional keys.
-    const merged = value.reduce<Shape | undefined>((acc, item) => merge(acc, describe(item)), undefined);
+    const merged = value.reduce<Shape | undefined>(
+      (acc, item) => merge(acc, describe(item)),
+      undefined,
+    );
     return merged === undefined ? ["(empty)"] : [merged];
   }
   if (typeof value === "object") {
-    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, describe(v)]));
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, describe(v)]),
+    );
   }
   if (typeof value === "string") {
     if (/^[0-9a-f]{24}$/.test(value)) return "string(objectId)";
@@ -40,7 +45,10 @@ function merge(a: Shape | undefined, b: Shape): Shape {
   if (typeof a === "string" || typeof b === "string" || Array.isArray(a) || Array.isArray(b)) {
     if (JSON.stringify(a) === JSON.stringify(b)) return a;
     if (Array.isArray(a) && Array.isArray(b)) return [merge(a[0], b[0])];
-    const types = new Set([...String(typeof a === "string" ? a : "object").split(" | "), ...String(typeof b === "string" ? b : "object").split(" | ")]);
+    const types = new Set([
+      ...String(typeof a === "string" ? a : "object").split(" | "),
+      ...String(typeof b === "string" ? b : "object").split(" | "),
+    ]);
     return [...types].sort().join(" | ");
   }
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
@@ -66,9 +74,12 @@ function collectEnums(value: unknown, fields: Set<string>, found: Map<string, Se
 
 async function main() {
   const [module, path, ...rest] = process.argv.slice(2);
-  if (!module || !path || !isAuvpModule(module)) throw new Error("Uso: npx tsx scripts/auvp-shape.ts <module> <path> [--enum a,b]");
+  if (!module || !path || !isAuvpModule(module))
+    throw new Error("Uso: npx tsx scripts/auvp-shape.ts <module> <path> [--enum a,b]");
   const enumFlag = rest.indexOf("--enum");
-  const enumFields = new Set(enumFlag >= 0 ? (rest[enumFlag + 1] ?? "").split(",").filter(Boolean) : []);
+  const enumFields = new Set(
+    enumFlag >= 0 ? (rest[enumFlag + 1] ?? "").split(",").filter(Boolean) : [],
+  );
 
   const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
   try {
@@ -77,10 +88,17 @@ async function main() {
       key: parseSecretKey(process.env.AUVP_SECRET_KEY),
     });
     const status = (await client.status()).find((s) => s.module === module);
-    if (status) console.log(`session expiresAt: ${status.expiresAt?.toISOString() ?? "unknown"} (saved ${status.updatedAt?.toISOString()})`);
+    if (status)
+      console.log(
+        `session expiresAt: ${status.expiresAt?.toISOString() ?? "unknown"} (saved ${status.updatedAt?.toISOString()})`,
+      );
 
     const [pathname, search] = path.split("?");
-    const response = await client.request({ module, path: pathname!, query: new URLSearchParams(search ?? "") });
+    const response = await client.request({
+      module,
+      path: pathname!,
+      query: new URLSearchParams(search ?? ""),
+    });
     console.log(`GET ${pathname} → ${response.status} ${response.contentType}`);
     console.log(JSON.stringify(describe(response.data), null, 2));
 

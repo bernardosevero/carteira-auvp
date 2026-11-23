@@ -16,7 +16,12 @@ function storeWith(expiresAt: Date | null): CredentialStore {
     updatedAt: NOW,
     rejectedAt: null,
   };
-  return { read: async () => row, readAll: async () => [row], save: async () => {}, markRejected: async () => {} };
+  return {
+    read: async () => row,
+    readAll: async () => [row],
+    save: async () => {},
+    markRejected: async () => {},
+  };
 }
 
 const clientWith = (store: CredentialStore, fetchImpl: typeof fetch = fakeAnalyticsFetch) =>
@@ -27,7 +32,9 @@ describe("fetchAnalytics (fake Analítica from the captured fixtures)", () => {
   it("asks only GETs for codes, the balance of the last 5 years plus this one, and 5Y dividends", async () => {
     const calls: string[] = [];
     const spy: typeof fetch = async (input, init) => {
-      calls.push(`${init?.method} ${input.toString().replace("https://analitica.auvp.com.br", "")}`);
+      calls.push(
+        `${init?.method} ${input.toString().replace("https://analitica.auvp.com.br", "")}`,
+      );
       return fakeAnalyticsFetch(input, init);
     };
     const data = await fetchAnalytics(clientWith(valid(), spy), "WEGE3", NOW);
@@ -37,7 +44,11 @@ describe("fetchAnalytics (fake Analítica from the captured fixtures)", () => {
       "GET /api/dividends?code=WEGE3&period=5Y&aggregate=ANUAL",
     ]);
     expect(data?.years.map((y) => y.year)).toEqual([2021, 2022, 2023, 2024, 2025, 2026]);
-    expect(data?.years.at(-1)).toMatchObject({ roe: 31.41, netDebtToEbitda: -0.29, revenueCagr5y: 11.56 });
+    expect(data?.years.at(-1)).toMatchObject({
+      roe: 31.41,
+      netDebtToEbitda: -0.29,
+      revenueCagr5y: 11.56,
+    });
     expect(data?.dividendYears.map((y) => y.year)).toEqual([2021, 2022, 2023, 2024, 2025]);
   });
 
@@ -58,32 +69,44 @@ describe("fetchAnalytics (fake Analítica from the captured fixtures)", () => {
 describe("AUVP errors shown as pt-BR toasts", () => {
   it("expired session → login instruction, without calling AUVP", async () => {
     const spy = vi.fn(fakeAnalyticsFetch);
-    const error = await fetchAnalytics(clientWith(storeWith(new Date("2026-11-01T00:00:00Z")), spy), "WEGE3", NOW).catch((e) => e);
+    const error = await fetchAnalytics(
+      clientWith(storeWith(new Date("2026-11-01T00:00:00Z")), spy),
+      "WEGE3",
+      NOW,
+    ).catch((e) => e);
     expect(error).toMatchObject({ code: "expired" });
-    expect(auvpErrorMessage(error)).toBe("Sessão da AUVP expirou. Rode `npm run auvp:login` e tente de novo.");
+    expect(auvpErrorMessage(error)).toBe(
+      "Sessão da AUVP expirou. Rode `npm run auvp:login` e tente de novo.",
+    );
     expect(spy).not.toHaveBeenCalled();
   });
 
   it("not connected, timeout, network, upstream status and unexpected shape", async () => {
     const error = await fetchAnalytics(clientWith(valid()), "TIMEOUT3", NOW).catch((e) => e);
     expect(error).toMatchObject({ code: "timeout" });
-    expect(auvpErrorMessage(error)).toBe("A AUVP não respondeu a tempo. Tente de novo em instantes.");
+    expect(auvpErrorMessage(error)).toBe(
+      "A AUVP não respondeu a tempo. Tente de novo em instantes.",
+    );
     expect(auvpErrorMessage(new AuvpError("not_connected", "x"))).toBe(
       "AUVP Analítica não conectada. Rode `npm run auvp:login` e tente de novo.",
     );
-    expect(auvpErrorMessage(new AuvpError("network", "x"))).toBe("Falha de rede ao consultar a AUVP. Tente de novo.");
+    expect(auvpErrorMessage(new AuvpError("network", "x"))).toBe(
+      "Falha de rede ao consultar a AUVP. Tente de novo.",
+    );
     expect(auvpErrorMessage(new AuvpError("http", "x", 500, "segredo do upstream"))).toBe(
       "A AUVP respondeu com erro (500). Tente de novo mais tarde.",
     );
-    expect(auvpErrorMessage(new AuvpError("unexpected", "A AUVP mudou o formato de /api/balance"))).toBe(
-      "A AUVP mudou o formato de /api/balance: as sugestões precisam ser atualizadas no app.",
-    );
+    expect(
+      auvpErrorMessage(new AuvpError("unexpected", "A AUVP mudou o formato de /api/balance")),
+    ).toBe("A AUVP mudou o formato de /api/balance: as sugestões precisam ser atualizadas no app.");
   });
 
   it("a missing AUVP_SECRET_KEY is reported; any other error is rethrown", () => {
-    expect(auvpErrorMessage(new Error("AUVP_SECRET_KEY não definida (gere com: openssl rand -base64 32)"))).toMatch(
-      /^AUVP não configurada no servidor/,
-    );
+    expect(
+      auvpErrorMessage(
+        new Error("AUVP_SECRET_KEY não definida (gere com: openssl rand -base64 32)"),
+      ),
+    ).toMatch(/^AUVP não configurada no servidor/);
     expect(() => auvpErrorMessage(new Error("boom"))).toThrow("boom");
   });
 });

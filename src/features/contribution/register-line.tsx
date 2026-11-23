@@ -12,7 +12,8 @@ import { registerPurchase } from "./register-actions";
 import type { RegisterAssetOption } from "./register-calc";
 import { quantityError } from "./register-schema";
 
-const toText = (n: number | null) => (n === null ? "" : n.toLocaleString("pt-BR", { maximumFractionDigits: 8, useGrouping: false }));
+const toText = (n: number | null) =>
+  n === null ? "" : n.toLocaleString("pt-BR", { maximumFractionDigits: 8, useGrouping: false });
 
 /** Price in the asset's own currency (USD for US assets). */
 const formatMoney = (value: number, currency: Currency) =>
@@ -26,7 +27,9 @@ function lineErrors(
   const quantity = parseDecimal(quantityText);
   const price = parseDecimal(priceText);
   return {
-    quantity: !(quantity > 0) ? "Quantidade deve ser maior que zero" : (quantityError(source, quantity) ?? undefined),
+    quantity: !(quantity > 0)
+      ? "Quantidade deve ser maior que zero"
+      : (quantityError(source, quantity) ?? undefined),
     price: !(price > 0) ? "Preço deve ser maior que zero" : undefined,
   };
 }
@@ -139,7 +142,12 @@ export function RegisterLine({
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" size="sm" disabled={pending} onClick={() => (onCancel ? onCancel() : setOpen(false))}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={pending}
+          onClick={() => (onCancel ? onCancel() : setOpen(false))}
+        >
           Cancelar
         </Button>
         <Button size="sm" disabled={pending} onClick={submit}>

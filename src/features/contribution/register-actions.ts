@@ -8,7 +8,8 @@ import { requireUser } from "@/server/auth/session";
 import { applyPurchase } from "./register-calc";
 import { quantityError, registerLineSchema, type RegisterLineInput } from "./register-schema";
 
-export type RegisterResult = { ok: true; quantity: number; price: number } | { ok: false; error: string };
+export type RegisterResult =
+  { ok: true; quantity: number; price: number } | { ok: false; error: string };
 
 /**
  * Records one purchase (#24): quantity + average price, or manualValue. The
@@ -26,7 +27,10 @@ export async function registerPurchase(line: RegisterLineInput): Promise<Registe
     if (!asset) return "Ativo não encontrado";
     const invalid = quantityError(asset.source, quantity);
     if (invalid) return invalid;
-    await tx.update(assets).set(applyPurchase(asset, quantity, price)).where(eq(assets.id, asset.id));
+    await tx
+      .update(assets)
+      .set(applyPurchase(asset, quantity, price))
+      .where(eq(assets.id, asset.id));
     return null;
   });
   if (error) return { ok: false, error };

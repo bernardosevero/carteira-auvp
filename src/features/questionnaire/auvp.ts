@@ -5,7 +5,10 @@ import type { AssetQuestionnaire } from "./queries";
 import type { AssetSuggestions } from "./schema";
 
 /** Fetches Analítica and builds the preview rows (current answer × suggestion) for one asset (#26). */
-export async function suggestForAsset(data: AssetQuestionnaire, now: Date): Promise<AssetSuggestions> {
+export async function suggestForAsset(
+  data: AssetQuestionnaire,
+  now: Date,
+): Promise<AssetSuggestions> {
   const base = { assetId: data.asset.id, ticker: data.asset.ticker, rows: [] };
   const analytics = await fetchAnalytics(auvp(), data.asset.ticker, now);
   if (!analytics) return { ...base, note: "A AUVP não encontrou este ativo." };
@@ -15,5 +18,7 @@ export async function suggestForAsset(data: AssetQuestionnaire, now: Date): Prom
     criterion: criterion.get(s.questionId)!,
     current: data.answers[s.questionId] ?? null,
   }));
-  return rows.length ? { ...base, rows } : { ...base, note: "Nenhuma pergunta objetiva para sugerir." };
+  return rows.length
+    ? { ...base, rows }
+    : { ...base, note: "Nenhuma pergunta objetiva para sugerir." };
 }

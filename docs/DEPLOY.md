@@ -29,10 +29,10 @@ Passo a passo para publicar o app (issue #8). Contas e segredos são do dono do 
 2. Preencha:
    - Application name: `Carteira`
    - Homepage URL: `https://<seu-domínio>.vercel.app`
-   - Redirect URIs (botão **Add redirect URI**; sem *wildcard matching*):
+   - Redirect URIs (botão **Add redirect URI**; sem _wildcard matching_):
      - `https://<seu-domínio>.vercel.app/api/auth/callback/github`
      - `http://localhost:3000/api/auth/callback/github` (desenvolvimento local)
-3. Guarde o *Client ID* e gere um *Client secret* (ele só aparece uma vez).
+3. Guarde o _Client ID_ e gere um _Client secret_ (ele só aparece uma vez).
 
 O mesmo app serve para produção e localhost: um OAuth App aceita até 10 redirect URIs.
 
@@ -42,13 +42,13 @@ O mesmo app serve para produção e localhost: um OAuth App aceita até 10 redir
 
 Em **Settings → Environment Variables** (Production; Preview se quiser usar previews):
 
-| Variável | Valor |
-|---|---|
-| `AUTH_SECRET` | gere com `npx auth secret` (um valor por ambiente) |
-| `AUTH_GITHUB_ID` | Client ID do passo 3 |
-| `AUTH_GITHUB_SECRET` | Client secret do passo 3 |
-| `ALLOWED_EMAILS` | e-mail(s) principal(is) da(s) conta(s) GitHub, separados por vírgula |
-| `BRAPI_TOKEN` | token da [brapi](https://brapi.dev/dashboard) |
+| Variável             | Valor                                                                |
+| -------------------- | -------------------------------------------------------------------- |
+| `AUTH_SECRET`        | gere com `npx auth secret` (um valor por ambiente)                   |
+| `AUTH_GITHUB_ID`     | Client ID do passo 3                                                 |
+| `AUTH_GITHUB_SECRET` | Client secret do passo 3                                             |
+| `ALLOWED_EMAILS`     | e-mail(s) principal(is) da(s) conta(s) GitHub, separados por vírgula |
+| `BRAPI_TOKEN`        | token da [brapi](https://brapi.dev/dashboard)                        |
 
 **Não** defina `E2E` nem `QUOTES_PROVIDER` em produção: `E2E=true` liga o login de teste sem senha, e `QUOTES_PROVIDER=fake` troca as cotações reais por preços fixos.
 

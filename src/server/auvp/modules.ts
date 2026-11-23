@@ -1,7 +1,13 @@
 // AUVP products reachable from our server (#19). Protocol observed in the community
 // project rod-moraes/mcp-auvp; reimplemented here (that project has no license).
 
-export const AUVP_MODULES = ["finance", "analytics", "community", "portfolio", "dictionary"] as const;
+export const AUVP_MODULES = [
+  "finance",
+  "analytics",
+  "community",
+  "portfolio",
+  "dictionary",
+] as const;
 export type AuvpModule = (typeof AUVP_MODULES)[number];
 
 /** Modules that need a login; the dictionary is public. */

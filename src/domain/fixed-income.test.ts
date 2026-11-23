@@ -34,31 +34,58 @@ describe("maturityBucket", () => {
 
 describe("projectPrefixed", () => {
   it("one year (365 days) at 12% a.a.: 10.000 → 11.200", () => {
-    expect(projectPrefixed({ value: 10_000, rate: 0.12, today: "2026-11-03", maturityDate: "2027-11-03" })).toBeCloseTo(
-      11_200,
-      6,
-    );
+    expect(
+      projectPrefixed({
+        value: 10_000,
+        rate: 0.12,
+        today: "2026-11-03",
+        maturityDate: "2027-11-03",
+      }),
+    ).toBeCloseTo(11_200, 6);
   });
 
   it("two years (730 days) at 10% a.a.: 10.000 × 1,1² = 12.100", () => {
-    expect(projectPrefixed({ value: 10_000, rate: 0.1, today: "2025-01-01", maturityDate: "2027-01-01" })).toBeCloseTo(
-      12_100,
-      6,
-    );
+    expect(
+      projectPrefixed({
+        value: 10_000,
+        rate: 0.1,
+        today: "2025-01-01",
+        maturityDate: "2027-01-01",
+      }),
+    ).toBeCloseTo(12_100, 6);
   });
 
   it("a partial year compounds with exponent days/365 (not simple interest)", () => {
     // 2026-01-01 → 2026-07-02 = 182 days: 10.000 × 1,21^(182/365) ≈ 10.997,13; simple would be 11.047,1.
-    const value = projectPrefixed({ value: 10_000, rate: 0.21, today: "2026-01-01", maturityDate: "2026-07-02" });
+    const value = projectPrefixed({
+      value: 10_000,
+      rate: 0.21,
+      today: "2026-01-01",
+      maturityDate: "2026-07-02",
+    });
     expect(value).toBeCloseTo(10_997.13, 2);
   });
 
   it("maturity today → the current value", () => {
-    expect(projectPrefixed({ value: 5_000, rate: 0.12, today: "2026-11-03", maturityDate: "2026-11-03" })).toBe(5_000);
+    expect(
+      projectPrefixed({
+        value: 5_000,
+        rate: 0.12,
+        today: "2026-11-03",
+        maturityDate: "2026-11-03",
+      }),
+    ).toBe(5_000);
   });
 
   it("matured → the current value", () => {
-    expect(projectPrefixed({ value: 5_000, rate: 0.12, today: "2026-11-03", maturityDate: "2026-01-15" })).toBe(5_000);
+    expect(
+      projectPrefixed({
+        value: 5_000,
+        rate: 0.12,
+        today: "2026-11-03",
+        maturityDate: "2026-01-15",
+      }),
+    ).toBe(5_000);
   });
 });
 
@@ -74,11 +101,14 @@ describe("incomeTaxRate and netOfTax", () => {
     ["2026-12-28", 361, 0.175, 10_825],
     ["2027-12-22", 720, 0.175, 10_825],
     ["2027-12-23", 721, 0.15, 10_850],
-  ] as [string, number, number, number][])("maturity %s (%i days) → %d IR → net %d", (maturityDate, days, rate, net) => {
-    expect(daysBetween(purchaseDate, maturityDate)).toBe(days);
-    expect(incomeTaxRate(purchaseDate, maturityDate)).toBe(rate);
-    expect(netOfTax({ ...base, maturityDate })).toBeCloseTo(net, 6);
-  });
+  ] as [string, number, number, number][])(
+    "maturity %s (%i days) → %d IR → net %d",
+    (maturityDate, days, rate, net) => {
+      expect(daysBetween(purchaseDate, maturityDate)).toBe(days);
+      expect(incomeTaxRate(purchaseDate, maturityDate)).toBe(rate);
+      expect(netOfTax({ ...base, maturityDate })).toBeCloseTo(net, 6);
+    },
+  );
 
   it("exempt (LCA/LCI) → net = gross", () => {
     expect(netOfTax({ ...base, maturityDate: "2026-06-30", taxExempt: true })).toBe(11_000);

@@ -38,7 +38,7 @@ Body sections (the repo has no template; this is the established shape):
 - **O que mudou / What changed** — one numbered item per issue item, saying what it became, with file paths.
 - **Diferenças da issue / Deviations** — anything done differently from the issue, and why.
 - **⚠️ Para o revisor / For the reviewer** — gaps found, decisions the owner must make, files touched outside the allowed paths.
-- **Como testei / Testing** — commands with exact counts (`npm test`: 780 passed, 1 expected fail; `npm run e2e`: 35 passed), plus what was *not* tested (e.g. real AUVP).
+- **Como testei / Testing** — commands with exact counts (`npm test`: 780 passed, 1 expected fail; `npm run e2e`: 35 passed), plus what was _not_ tested (e.g. real AUVP).
 - **Para ativar depois do merge** — env vars or manual steps, when any.
 - End with the agent attribution line when an agent wrote it.
 

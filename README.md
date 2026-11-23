@@ -22,38 +22,38 @@ Para usar o **Neon**, aponte `DATABASE_URL` para a connection string do projeto 
 ### Login com GitHub
 
 1. Use o OAuth App de produção (ver `docs/DEPLOY.md`) com uma redirect URI a mais: `http://localhost:3000/api/auth/callback/github`. Um OAuth App aceita até 10 redirect URIs, então o mesmo app serve para os dois ambientes.
-2. Preencha `AUTH_GITHUB_ID` (Client ID), `AUTH_GITHUB_SECRET` (gere um *client secret*) e gere `AUTH_SECRET` com `npx auth secret`.
+2. Preencha `AUTH_GITHUB_ID` (Client ID), `AUTH_GITHUB_SECRET` (gere um _client secret_) e gere `AUTH_SECRET` com `npx auth secret`.
 3. Só e-mails listados em `ALLOWED_EMAILS` conseguem entrar. Vale o **e-mail principal** da conta GitHub (mesmo se for privado no perfil).
 
 ## Variáveis de ambiente
 
-| Variável | Uso |
-|---|---|
-| `DATABASE_URL` | Postgres (Neon em produção; `postgres://carteira:carteira@localhost:5433/carteira` no docker) |
-| `AUTH_SECRET` | Segredo do Auth.js (`npx auth secret`) |
-| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | OAuth App do GitHub |
-| `ALLOWED_EMAILS` | E-mails autorizados, separados por vírgula |
-| `BRAPI_TOKEN` | Token da brapi (cotações B3) — só no servidor |
-| `QUOTES_PROVIDER` | `live` (padrão) ou `fake` (preços fixos, sem rede; usado nos e2e) |
-| `E2E` | `true` habilita o login de teste (credentials). **Nunca** ligar em produção |
-| `E2E_DATABASE_URL` | Opcional: banco dos e2e (padrão `…localhost:5433/carteira_test`) |
-| `AUVP_SECRET_KEY` | Chave (32 bytes base64) que criptografa as sessões da AUVP. **Igual** na Vercel e no `.env` local. Ver [docs/auvp.md](docs/auvp.md) |
+| Variável                                | Uso                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | Postgres (Neon em produção; `postgres://carteira:carteira@localhost:5433/carteira` no docker)                                       |
+| `AUTH_SECRET`                           | Segredo do Auth.js (`npx auth secret`)                                                                                              |
+| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | OAuth App do GitHub                                                                                                                 |
+| `ALLOWED_EMAILS`                        | E-mails autorizados, separados por vírgula                                                                                          |
+| `BRAPI_TOKEN`                           | Token da brapi (cotações B3) — só no servidor                                                                                       |
+| `QUOTES_PROVIDER`                       | `live` (padrão) ou `fake` (preços fixos, sem rede; usado nos e2e)                                                                   |
+| `E2E`                                   | `true` habilita o login de teste (credentials). **Nunca** ligar em produção                                                         |
+| `E2E_DATABASE_URL`                      | Opcional: banco dos e2e (padrão `…localhost:5433/carteira_test`)                                                                    |
+| `AUVP_SECRET_KEY`                       | Chave (32 bytes base64) que criptografa as sessões da AUVP. **Igual** na Vercel e no `.env` local. Ver [docs/auvp.md](docs/auvp.md) |
 
 ## Comandos
 
-| Comando | O que faz |
-|---|---|
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` / `npm start` | Build e servidor de produção |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Gera tipos de rota do Next e roda `tsc --noEmit` |
-| `npm test` | Testes unitários (Vitest, `src/**/*.test.ts`) |
-| `npm run e2e` | Playwright (precisa do Postgres do docker rodando) |
-| `npm run db:generate` | Gera migração em `drizzle/` a partir de `src/db/schema.ts` |
-| `npm run db:migrate` | Aplica as migrações |
-| `npm run db:seed` | Limpa e recria a carteira de demonstração (idempotente) |
-| `npm run db:studio` | Drizzle Studio |
-| `npm run auvp:login` | Abre o navegador para logar na AUVP e salva as sessões (criptografadas) no banco — ver [docs/auvp.md](docs/auvp.md) |
+| Comando                       | O que faz                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                 | Servidor de desenvolvimento                                                                                         |
+| `npm run build` / `npm start` | Build e servidor de produção                                                                                        |
+| `npm run lint`                | ESLint                                                                                                              |
+| `npm run typecheck`           | Gera tipos de rota do Next e roda `tsc --noEmit`                                                                    |
+| `npm test`                    | Testes unitários (Vitest, `src/**/*.test.ts`)                                                                       |
+| `npm run e2e`                 | Playwright (precisa do Postgres do docker rodando)                                                                  |
+| `npm run db:generate`         | Gera migração em `drizzle/` a partir de `src/db/schema.ts`                                                          |
+| `npm run db:migrate`          | Aplica as migrações                                                                                                 |
+| `npm run db:seed`             | Limpa e recria a carteira de demonstração (idempotente)                                                             |
+| `npm run db:studio`           | Drizzle Studio                                                                                                      |
+| `npm run auvp:login`          | Abre o navegador para logar na AUVP e salva as sessões (criptografadas) no banco — ver [docs/auvp.md](docs/auvp.md) |
 
 ## Testes end-to-end
 

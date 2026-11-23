@@ -1,9 +1,14 @@
 import { expect, test } from "./fixtures";
 import { classes } from "../src/db/schema";
 
-const sumWarning = (page: import("@playwright/test").Page) => page.getByRole("alert").filter({ hasText: "precisam somar 100%" });
+const sumWarning = (page: import("@playwright/test").Page) =>
+  page.getByRole("alert").filter({ hasText: "precisam somar 100%" });
 
-async function editTarget(page: import("@playwright/test").Page, className: string, target: string) {
+async function editTarget(
+  page: import("@playwright/test").Page,
+  className: string,
+  target: string,
+) {
   await page.getByRole("button", { name: `Editar ${className}` }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Meta (%)").fill(target);
@@ -14,7 +19,9 @@ async function editTarget(page: import("@playwright/test").Page, className: stri
 test("lists classes with their targets totalling 100%", async ({ page }) => {
   await page.goto("/classes");
   await expect(page.getByLabel("Meta de Ações Nacionais (%)")).toHaveValue("30");
-  await expect(page.getByRole("listitem", { name: "Ações Nacionais" })).toContainText("Questionário");
+  await expect(page.getByRole("listitem", { name: "Ações Nacionais" })).toContainText(
+    "Questionário",
+  );
   await expect(page.getByTestId("targets-total")).toContainText("100%");
   await expect(sumWarning(page)).toBeHidden();
 });
@@ -87,7 +94,9 @@ test("deleting a class with assets is blocked", async ({ page }) => {
   await page.getByRole("button", { name: "Excluir Ações Nacionais" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Excluir" }).click();
-  await expect(dialog.getByRole("alert")).toHaveText("Não é possível excluir: 14 ativos pertencem a esta classe");
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Não é possível excluir: 14 ativos pertencem a esta classe",
+  );
   await dialog.getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByRole("listitem", { name: "Ações Nacionais" })).toBeVisible();
 });

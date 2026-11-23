@@ -27,7 +27,9 @@ export function ClassList({ classes }: { classes: ClassWithCount[] }) {
   const allValid = pcts.every(isValidPct);
   const total = pcts.reduce((sum, pct) => sum + (isValidPct(pct) ? pct : 0), 0) / 100;
   const totalOk = Math.abs(total - 1) < 1e-6;
-  const dirty = classes.some((c) => c.id in edits && parseDecimal(edits[c.id]) !== parseDecimal(fractionToPctText(c.target)));
+  const dirty = classes.some(
+    (c) => c.id in edits && parseDecimal(edits[c.id]) !== parseDecimal(fractionToPctText(c.target)),
+  );
 
   function save() {
     const rows = classes.map((c) => ({ id: c.id, targetPct: textOf(c) }));
@@ -59,10 +61,13 @@ export function ClassList({ classes }: { classes: ClassWithCount[] }) {
         Total das metas: <strong>{formatPct(total, 2)}</strong>
       </p>
       {!totalOk && (
-        <p role="alert" className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
+        >
           <TriangleAlert className="size-4 shrink-0" />
-          As metas somam {formatPct(total, 2)}; precisam somar 100% ({total < 1 ? "faltam" : "sobram"}{" "}
-          {formatPct(Math.abs(1 - total), 2)}).
+          As metas somam {formatPct(total, 2)}; precisam somar 100% (
+          {total < 1 ? "faltam" : "sobram"} {formatPct(Math.abs(1 - total), 2)}).
         </p>
       )}
 
@@ -76,11 +81,15 @@ export function ClassList({ classes }: { classes: ClassWithCount[] }) {
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <Badge variant="secondary">{MODE_LABELS[c.mode]}</Badge>
-                {c.questionnaire && <Badge variant="outline">{QUESTIONNAIRE_LABELS[c.questionnaire]}</Badge>}
+                {c.questionnaire && (
+                  <Badge variant="outline">{QUESTIONNAIRE_LABELS[c.questionnaire]}</Badge>
+                )}
                 <span>
                   {c.assetCount} {c.assetCount === 1 ? "ativo" : "ativos"}
                 </span>
-                {c.minPurchase !== null && c.minPurchase > 0 && <span>compra mín. {formatBRL(c.minPurchase)}</span>}
+                {c.minPurchase !== null && c.minPurchase > 0 && (
+                  <span>compra mín. {formatBRL(c.minPurchase)}</span>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -109,7 +118,7 @@ export function ClassList({ classes }: { classes: ClassWithCount[] }) {
       </ul>
 
       {dirty && (
-        <div className="sticky bottom-20 z-30 flex md:bottom-4 items-center justify-end gap-2 rounded-xl border bg-background p-3 shadow-lg">
+        <div className="sticky bottom-20 z-30 flex items-center justify-end gap-2 rounded-xl border bg-background p-3 shadow-lg md:bottom-4">
           {!allValid && <p className="mr-auto text-sm text-destructive">Metas entre 0 e 100</p>}
           <Button variant="ghost" disabled={pending} onClick={() => setEdits({})}>
             Descartar
