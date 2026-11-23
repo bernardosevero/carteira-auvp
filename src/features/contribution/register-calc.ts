@@ -6,7 +6,7 @@ const round = (value: number, decimals: number) =>
 export type PurchaseUpdate = Pick<Asset, "quantity" | "averagePrice" | "manualValue">;
 
 /**
- * Applies a purchase to an asset (#11). Manual source: adds quantity × price to
+ * Applies a purchase to an asset. Manual source: adds quantity × price to
  * `manualValue`. Otherwise adds the quantity and recomputes the weighted average
  * price: (old qty × old avg + qty × price) ÷ new qty. Without a previous
  * average (or position), the price paid becomes the average.

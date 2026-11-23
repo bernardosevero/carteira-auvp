@@ -40,7 +40,7 @@ interface Registered {
 }
 
 /**
- * "Registrar" for one purchase (#24): opens quantity/price (value for Manual)
+ * "Registrar" for one purchase: opens quantity/price (value for Manual)
  * prefilled with the suggestion and saves only this asset. Once saved the line
  * shows what was recorded and cannot be registered again on this screen.
  */

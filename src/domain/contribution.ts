@@ -100,7 +100,7 @@ function findWarnings(evaluation: PortfolioEvaluation, caps: Cap[]): Contributio
   return warnings;
 }
 
-// ---------- Tag limits (#27) ----------
+// ---------- Tag limits ----------
 
 /** A tag limit with the assets that carry its value. */
 interface Cap {
@@ -140,11 +140,11 @@ interface Deficits {
 }
 
 /**
- * Deficit (BRL) of each eligible asset after the contribution (steps 1–3 of #1).
+ * Deficit (BRL) of each eligible asset after the contribution (steps 1–3 of the algorithm, README).
  *
  * Within a class, assets share what the class may still hold by weight, and
  * together never ask for more than the class is missing. An asset whose tag has
- * no room left (#27) is frozen at what still fits, like a non-eligible asset:
+ * no room left is frozen at what still fits, like a non-eligible asset:
  * the rest of its share goes to the other eligible assets of the class. Each
  * round freezes at least one asset, so the loop ends.
  */
@@ -203,7 +203,7 @@ function deficits(
   }
 }
 
-// ---------- Minimum purchase (#38) ----------
+// ---------- Minimum purchase ----------
 
 /** The asset's own minimum, else its class's; 0 = no minimum. */
 function minPurchaseOf(a: EvaluatedAsset) {
@@ -215,9 +215,9 @@ const isBelowMin = (a: EvaluatedAsset, value: number) =>
   value > 0 && value < minPurchaseOf(a) - 0.005;
 
 /**
- * Money (BRL) each asset receives before rounding (step 4 of #1). Without
+ * Money (BRL) each asset receives before rounding (step 4). Without
  * skipped assets this is deficit × min(1, amount ÷ Σ deficits). The share of a
- * skipped asset (#38) stays in its class and goes to the other assets there by
+ * skipped asset stays in its class and goes to the other assets there by
  * deficit; what the class cannot take goes to the other classes by deficit, and
  * what nobody can take is leftover. No asset gets more than its deficit.
  */
@@ -257,15 +257,15 @@ interface Plan {
   invested: number;
   deficitSum: number;
   trimmed: Set<Cap>;
-  /** Assets left out because their purchase was below the minimum (#38). */
+  /** Assets left out because their purchase was below the minimum. */
   skipped: EvaluatedAsset[];
-  /** Small contribution: no purchase reached a minimum, so all went to this asset (#38). */
+  /** Small contribution: no purchase reached a minimum, so all went to this asset. */
   forced: EvaluatedAsset | null;
 }
 
 /**
- * Steps 4–6 of #1 for a given set of tag rooms, then the minimum purchase
- * (#38): while some purchase is below its minimum, the one with the smallest
+ * Steps 4–6 for a given set of tag rooms, then the minimum purchase
+ *: while some purchase is below its minimum, the one with the smallest
  * deficit is skipped and its money redistributed (see `budgets`), so the
  * contribution concentrates on the assets furthest from target. Each round
  * skips one asset, so the loop ends. When nothing reaches a minimum, the
@@ -327,7 +327,7 @@ function plan(
   return result(new Map(), [...skipped], null);
 }
 
-/** Steps 4–6 of #1 with the skipped assets left out. */
+/** Steps 4–6 with the skipped assets left out. */
 function buy(
   byAsset: Map<EvaluatedAsset, number>,
   amount: number,
@@ -398,15 +398,15 @@ function capValueAfter(cap: Cap, p: Plan) {
 }
 
 /**
- * Suggests purchases for a contribution (buy only, never sells), following #1:
+ * Suggests purchases for a contribution (buy only, never sells), following the algorithm in the README ("How the contribution is calculated"):
  * proportional to deficits, B3 in whole shares, others in fractions, and the
  * rounding leftover spent on the asset with the largest remaining deficit.
  *
- * Tag limits (#27) are hard caps: a purchase never takes a tag past
+ * Tag limits are hard caps: a purchase never takes a tag past
  * `maxPct` of the portfolio after the contribution, and what does not fit goes
  * to the other assets of the class, or stays as leftover.
  *
- * No purchase is below the asset's minimum (#38, the asset's own or its
+ * No purchase is below the asset's minimum (the asset's own or its
  * class's): a smaller one is skipped and its money goes to the rest of the
  * class first, then to the other classes. A minimum never forces a purchase
  * past a deficit or a tag cap.

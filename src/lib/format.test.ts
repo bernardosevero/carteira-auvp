@@ -23,7 +23,7 @@ describe("format", () => {
     expect(formatPp(0.0001)).toBe("0 pp");
   });
 
-  it("formats ISO dates and bond indexer + rate (#28)", () => {
+  it("formats ISO dates and bond indexer + rate", () => {
     expect(formatDate("2027-03-02")).toBe("02/03/2027");
     expect(formatDate(null)).toBe("—");
     expect(formatIndexerRate("pre", 0.125)).toBe("Prefixado 12,5% a.a.");

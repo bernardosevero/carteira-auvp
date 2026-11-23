@@ -1,7 +1,7 @@
 import type { Asset } from "@/domain/types";
 
 /**
- * Public AUVP Analítica logo endpoint, checked in the browser (#25): no session
+ * Public AUVP Analítica logo endpoint, checked in the browser: no session
  * needed. It redirects to the real image for every B3 and US asset it knows —
  * stocks, BR/US ETFs, REITs (cdn.asupernova.com.br/stocks/icons/…svg) and FIIs
  * (a sector icon, e.g. /sectors/logistica.svg) — and to a 240×240 PNG
@@ -33,7 +33,7 @@ const COINGECKO_IMAGES: Record<string, string> = {
 };
 
 /**
- * Logo of an asset (#25): AUVP Analítica for B3/US, CoinGecko for listed
+ * Logo of an asset: AUVP Analítica for B3/US, CoinGecko for listed
  * coins, null for Manual fixed income, BDRs (AUVP only has the placeholder)
  * and unknown coins. The caller shows a fallback when it is null.
  */

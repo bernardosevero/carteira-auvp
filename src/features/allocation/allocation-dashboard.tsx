@@ -122,7 +122,7 @@ function Warnings({ evaluation }: { evaluation: PortfolioEvaluation }) {
   );
 }
 
-/** Indexer + rate, maturity and, for prefixed bonds, the value at maturity (#28). */
+/** Indexer + rate, maturity and, for prefixed bonds, the value at maturity. */
 function BondDetails({ a, today }: { a: EvaluatedAsset; today: string }) {
   const { indexer, rate, maturityDate } = a.asset;
   if (!indexer && !maturityDate) return null;
@@ -210,7 +210,7 @@ function ClassCard({
   today: string;
 }) {
   const status = deviationStatus(c.deviation);
-  // Bonds are grouped by maturity bucket (#28); other classes keep a flat list.
+  // Bonds are grouped by maturity bucket; other classes keep a flat list.
   const maturityGroups = groupByMaturity(assets, c.valueBRL, today);
   const width = (v: number) => `${scale > 0 ? Math.min(100, (v / scale) * 100) : 0}%`;
   return (
@@ -322,7 +322,7 @@ const TAG_GROUP_LABELS: Record<TagGroupKey, string> = {
   tag: "Tags",
 };
 
-/** "of the side" suffix for the share within a sector group (#23). */
+/** "of the side" suffix for the share within a sector group. */
 const GROUP_PCT_LABELS: Partial<Record<TagGroupKey, string>> = {
   sector_stocks: "das ações",
   sector_real_estate: "dos FIIs",
@@ -331,7 +331,7 @@ const GROUP_PCT_LABELS: Partial<Record<TagGroupKey, string>> = {
 
 const chevron = "size-4 shrink-0 text-muted-foreground transition-transform";
 
-/** One value of a group (e.g. "Ouro"); opens to list its assets by value (#23). */
+/** One value of a group (e.g. "Ouro"); opens to list its assets by value. */
 function TagValue({
   t,
   field,
@@ -370,7 +370,7 @@ function TagValue({
             >
               <ClassDot color={a.assetClass?.color ?? null} />
               <span className="min-w-0 flex-1 truncate font-medium">{a.asset.ticker}</span>
-              {/* Inside a sector/exposure, the free tag tells the assets apart (e.g. EUA → S&P 500) (#35). */}
+              {/* Inside a sector/exposure, the free tag tells the assets apart (e.g. EUA → S&P 500). */}
               {field !== "tag" && a.asset.tag && (
                 <Badge variant="secondary" data-testid="asset-tag">
                   {a.asset.tag}
@@ -388,7 +388,7 @@ function TagValue({
   );
 }
 
-/** Sector / exposure / tag group, collapsed by default (#23). */
+/** Sector / exposure / tag group, collapsed by default. */
 function TagGroupCard({ g, limits }: { g: TagGroup; limits: TagLimit[] }) {
   const label = TAG_GROUP_LABELS[g.key];
   return (
@@ -417,7 +417,7 @@ function TagGroupCard({ g, limits }: { g: TagGroup; limits: TagLimit[] }) {
   );
 }
 
-/** "x%", or "x% / máx. y%" when the tag has a limit (#27), highlighted when above it. */
+/** "x%", or "x% / máx. y%" when the tag has a limit, highlighted when above it. */
 function TagPct({ t, field, limits }: { t: TagSummary; field: TagField; limits: TagLimit[] }) {
   const limit = tagLimitStatus(limits, field, t);
   if (!limit)

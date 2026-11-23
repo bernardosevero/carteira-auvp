@@ -1,4 +1,4 @@
-// Convergence of the contribution (#18 §7): every contribution moves the
+// Convergence of the contribution: every contribution moves the
 // portfolio towards the targets. Seeded random portfolios stand in for a
 // property-testing library (no new dependency).
 import { describe, expect, it } from "vitest";
@@ -228,7 +228,7 @@ describe("only buys what is below target, never overshooting by more than one B3
     }
   });
 
-  // Asset deficits are capped by the class deficit (#27), so an over-target
+  // Asset deficits are capped by the class deficit, so an over-target
   // class does not buy an under-target asset inside it.
   it("never buys into a class that is already above its target", () => {
     const a = makeClass({ name: "A", target: 0.5 });
@@ -472,7 +472,7 @@ describe("edge cases", () => {
   });
 });
 
-// ---------- Tag limits (#27) ----------
+// ---------- Tag limits ----------
 
 /** The seed with its tag limits (Ouro ≤ 5%). */
 const seedLimits = (): TagLimit[] =>
@@ -543,7 +543,7 @@ describe("tag limits", () => {
   });
 });
 
-// ---------- Minimum purchase (#38) ----------
+// ---------- Minimum purchase ----------
 
 /**
  * Gives the classes of a random portfolio random minimums (none, R$ 0, 50, 100

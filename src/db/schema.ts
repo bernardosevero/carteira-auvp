@@ -12,10 +12,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-// Shared contract (#2): change only through issue #2 (#18 added the optional
-// classes.color, assets.sector and assets.exposure columns; #27 added tag_limits; #28 the
-// optional fixed-income columns of assets; #38 the optional classes.min_purchase and
-// assets.min_purchase).
+// Shared contract: change only when an issue lists this file. Changes are additive: new
+// columns are optional (nullable) so every instance's existing data stays valid.
 // Numeric columns use mode "number" so the domain works with plain numbers.
 
 export const modeEnum = pgEnum("mode", ["questionnaire", "manual"]);
@@ -23,12 +21,12 @@ export const questionnaireEnum = pgEnum("questionnaire", ["stocks", "real_estate
 export const sourceEnum = pgEnum("source", ["B3", "US", "Crypto", "Manual"]);
 export const currencyEnum = pgEnum("currency", ["BRL", "USD"]);
 export const answerEnum = pgEnum("answer", ["yes", "no"]);
-/** Fixed-income indexer (#28): Prefixado, IPCA+, % do CDI, Selic. */
+/** Fixed-income indexer: Prefixado, IPCA+, % do CDI, Selic. */
 export const indexerEnum = pgEnum("indexer", ["pre", "ipca", "cdi", "selic"]);
 export const quoteStatusEnum = pgEnum("quote_status", ["ok", "error"]);
-/** Asset column a tag limit applies to (#27). */
+/** Asset column a tag limit applies to. */
 export const tagFieldEnum = pgEnum("tag_field", ["sector", "exposure", "tag"]);
-/** AUVP products that need a login (#19). The dictionary is public and has no credential. */
+/** AUVP products that need a login. The dictionary is public and has no credential. */
 export const auvpModuleEnum = pgEnum("auvp_module", [
   "finance",
   "analytics",
@@ -48,7 +46,7 @@ export const classes = pgTable("classes", {
   sortOrder: integer().notNull(),
   /** Hex color ("#4FC3F7") for chips, bars and the legend; null = neutral. */
   color: text(),
-  /** Smallest purchase (BRL) the contribution suggests for an asset of this class (#38); null or 0 = no minimum. */
+  /** Smallest purchase (BRL) the contribution suggests for an asset of this class; null or 0 = no minimum. */
   minPurchase: numeric({ mode: "number" }),
 });
 
@@ -79,24 +77,24 @@ export const assets = pgTable("assets", {
   exposure: text(),
   /** Imported score (AUVP), used while the questionnaire is incomplete. */
   importedScore: integer(),
-  /** Fixed income (#28): maturity date ("YYYY-MM-DD"); null = no maturity (stocks, ETFs). */
+  /** Fixed income: maturity date ("YYYY-MM-DD"); null = no maturity (stocks, ETFs). */
   maturityDate: date({ mode: "string" }),
-  /** Fixed income (#28): date the money was applied; sets the income-tax bracket. */
+  /** Fixed income: date the money was applied; sets the income-tax bracket. */
   purchaseDate: date({ mode: "string" }),
   indexer: indexerEnum(),
   /**
-   * Fixed income (#28): annual rate as a 0–1 fraction. pre: the rate (0.125 = 12,5% a.a.);
+   * Fixed income: annual rate as a 0–1 fraction. pre: the rate (0.125 = 12,5% a.a.);
    * ipca/selic: the spread over the index; cdi: the share of the CDI (0.95 = 95% do CDI).
    */
   rate: numeric({ mode: "number" }),
-  /** Fixed income (#28): exempt from income tax (LCA, LCI, CRI, CRA, incentivized debentures); null = taxed. */
+  /** Fixed income: exempt from income tax (LCA, LCI, CRI, CRA, incentivized debentures); null = taxed. */
   taxExempt: boolean(),
-  /** Smallest purchase (BRL) for this asset (#38), overriding its class's; null = the class's, 0 = no minimum. */
+  /** Smallest purchase (BRL) for this asset, overriding its class's; null = the class's, 0 = no minimum. */
   minPurchase: numeric({ mode: "number" }),
 });
 
 /**
- * Hard cap on the share of the portfolio held by one tag value (#27), e.g.
+ * Hard cap on the share of the portfolio held by one tag value, e.g.
  * exposure "Ouro" ≤ 5%. The contribution stops buying at the cap; it never sells.
  */
 export const tagLimits = pgTable(
@@ -146,7 +144,7 @@ export const quotes = pgTable("quotes", {
   status: quoteStatusEnum().notNull().default("ok"),
 });
 
-/** AUVP session credentials captured by `npm run auvp:login` (#19), encrypted with AUVP_SECRET_KEY. */
+/** AUVP session credentials captured by `npm run auvp:login`, encrypted with AUVP_SECRET_KEY. */
 export const auvpCredentials = pgTable("auvp_credentials", {
   module: auvpModuleEnum().primaryKey(),
   /** AES-256-GCM ciphertext of the bearer token or cookie header. */

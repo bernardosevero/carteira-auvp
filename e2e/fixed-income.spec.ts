@@ -6,7 +6,7 @@ import { todayInSaoPaulo } from "../src/features/allocation/fixed-income";
 import { formatBRL } from "../src/lib/format";
 import { expect, test } from "./fixtures";
 
-// Fixed income (#28): bond fields in /ativos, maturity groups and projections on /.
+// Fixed income: bond fields in /ativos, maturity groups and projections on /.
 
 /** Same day `years` later, as the dashboard sees it (São Paulo date). */
 const shiftYears = (date: string, years: number) =>

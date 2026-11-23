@@ -10,9 +10,9 @@ export interface ContributionSuggestion {
   result: ContributionResult;
   /** Name and color of each class, for the purchase chips. */
   classes: Record<number, Pick<AssetClass, "name" | "color">>;
-  /** For the per-line "Registrar" (#11, #24): every asset with its price in its own currency. */
+  /** For the per-line "Registrar": every asset with its price in its own currency. */
   assetOptions: RegisterAssetOption[];
-  /** Logo of each asset (key = assetId), next to the purchase ticker (#25). */
+  /** Logo of each asset (key = assetId), next to the purchase ticker. */
   logos: Record<number, string | null>;
 }
 

@@ -52,7 +52,7 @@ export function formatDate(isoDate: string | null | undefined): string {
   return `${d}/${m}/${y}`;
 }
 
-/** Indexer + annual rate of a bond (#28): "Prefixado 12,5% a.a.", "IPCA+ 6,25%", "95% do CDI". */
+/** Indexer + annual rate of a bond: "Prefixado 12,5% a.a.", "IPCA+ 6,25%", "95% do CDI". */
 export function formatIndexerRate(
   indexer: "pre" | "ipca" | "cdi" | "selic",
   rate: number | null,

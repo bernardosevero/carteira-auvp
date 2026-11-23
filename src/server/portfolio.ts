@@ -13,7 +13,7 @@ import { getQuotesFor, quoteRequestsFor } from "./quotes";
  * Gathers everything `evaluatePortfolio` needs: classes, assets, answers (only
  * to the questionnaire of each asset's current class), question counts and
  * quotes (refetched when older than 15 minutes), plus the tag limits for
- * `calculateContribution` (#27). No calculation here.
+ * `calculateContribution`. No calculation here.
  */
 export async function loadPortfolio(): Promise<Portfolio> {
   const [classRows, assetRows, answerRows, questionCounts, limitRows] = await Promise.all([

@@ -88,7 +88,7 @@ test("tag groups start collapsed and each value lists its assets", async ({ page
   await expect(gold.getByRole("listitem", { name: "IAU" })).toBeVisible();
   await expect(exposure.getByRole("listitem", { name: "Desenvolvidos (Não EUA)" })).toBeVisible();
 
-  // The US funds share "EUA"; the free tag says which one is S&P 500 (#35).
+  // The US funds share "EUA"; the free tag says which one is S&P 500.
   const us = exposure.getByRole("listitem", { name: "EUA", exact: true });
   await us.locator("summary").click();
   await expect(us.getByRole("listitem", { name: "VOO" }).getByTestId("asset-tag")).toHaveText(

@@ -73,7 +73,7 @@ describe("assetFormSchema", () => {
     });
   });
 
-  it("minimum purchase (#38): empty = the class's, 0 kept as no minimum, never negative", () => {
+  it("minimum purchase: empty = the class's, 0 kept as no minimum, never negative", () => {
     expect(assetFormSchema.parse(base).minPurchase).toBeNull();
     expect(assetFormSchema.parse({ ...base, minPurchase: "0" }).minPurchase).toBe(0);
     expect(assetFormSchema.parse({ ...base, minPurchase: "300,50" }).minPurchase).toBe(300.5);
@@ -94,7 +94,7 @@ describe("assetFormSchema", () => {
     expect(issues({ ...base, quantity: "" })).toEqual(["quantity: Informe a quantidade"]);
   });
 
-  it("fixed income: empty fields are null, the rate is typed in percent (#28)", () => {
+  it("fixed income: empty fields are null, the rate is typed in percent", () => {
     expect(assetFormSchema.parse(base)).toMatchObject({
       maturityDate: null,
       purchaseDate: null,

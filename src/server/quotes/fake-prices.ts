@@ -1,6 +1,6 @@
 import type { Currency } from "@/domain/types";
 
-/** Fixed prices for QUOTES_PROVIDER=fake (snapshot from #4); used by every e2e test. */
+/** Fixed prices for QUOTES_PROVIDER=fake (a fixed snapshot); used by every e2e test. */
 export const FAKE_PRICES: Record<string, { price: number; currency: Currency }> = {
   ITSA4: { price: 13.39, currency: "BRL" },
   B3SA3: { price: 15.07, currency: "BRL" },

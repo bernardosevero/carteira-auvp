@@ -16,7 +16,7 @@ export interface QuestionnaireAsset {
   asset: Asset;
   className: string;
   classColor: string | null;
-  /** Logo next to the ticker (#25). */
+  /** Logo next to the ticker. */
   logoUrl: string | null;
   evaluation: ScoreEvaluation;
 }

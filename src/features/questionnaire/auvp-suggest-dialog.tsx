@@ -24,7 +24,7 @@ const LABEL: Record<AnswerValue, string> = { yes: "Sim", no: "Não" };
 const key = (assetId: number, questionId: number) => `${assetId}:${questionId}`;
 
 /**
- * "Sugerir pela AUVP" (#26): asks the server for a preview and saves only the ticked rows.
+ * "Sugerir pela AUVP": asks the server for a preview and saves only the ticked rows.
  * A question without an answer starts ticked; one already answered differently starts unticked,
  * so a manual answer never changes unless the user ticks that row.
  */

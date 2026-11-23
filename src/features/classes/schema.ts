@@ -17,7 +17,7 @@ const targetPctSchema = z
       .max(100, "Meta entre 0 e 100"),
   );
 
-/** Minimum purchase (#38) typed in BRL; empty = none. */
+/** Minimum purchase typed in BRL; empty = none. */
 const minPurchaseSchema = z
   .string()
   .transform((s) => (s.trim() === "" ? null : parseDecimal(s)))
@@ -71,10 +71,10 @@ export type TargetsFormInput = z.input<typeof targetsFormSchema>;
 export type ClassFormInput = z.input<typeof classFormSchema>;
 export type ClassFormValues = z.output<typeof classFormSchema>;
 
-/** Field names shown in the tag-limit form and list (#27). */
+/** Field names shown in the tag-limit form and list. */
 export const TAG_FIELD_LABELS = { sector: "Setor", exposure: "Exposição", tag: "Tag" } as const;
 
-/** Tag limit (#27): a value of sector/exposure/tag and its cap, typed in percent, stored as a 0–1 fraction. */
+/** Tag limit: a value of sector/exposure/tag and its cap, typed in percent, stored as a 0–1 fraction. */
 export const tagLimitFormSchema = z
   .object({
     field: z.enum(["sector", "exposure", "tag"]),

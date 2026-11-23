@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { assets, classes, tagLimits } from "../src/db/schema";
 import { expect, test } from "./fixtures";
 
-// Limits per tag (#27). The seed caps exposure "Ouro" at 5%; IAU holds ~3,3% of it.
+// Limits per tag. The seed caps exposure "Ouro" at 5%; IAU holds ~3,3% of it.
 
 const brl = (text: string) => Number(text.replace(/[^\d,]/g, "").replace(",", "."));
 const limitsSection = (page: import("@playwright/test").Page) =>
@@ -69,14 +69,14 @@ test("Ouro above its limit: /aporte skips IAU, warns, and buys other internation
   page,
   db,
 }) => {
-  // These cases are about the cap alone: no minimum purchase (#38) in the way.
+  // These cases are about the cap alone: no minimum purchase in the way.
   await db.update(classes).set({ minPurchase: null });
   // IAU holds ~3,4%; a 2% cap puts Ouro above it.
   await db.update(tagLimits).set({ maxPct: 0.02 }).where(eq(tagLimits.value, "Ouro"));
 
   await page.goto("/");
   const exposure = page.getByRole("region", { name: "Exposição" });
-  await exposure.locator("summary").first().click(); // groups start collapsed (#23)
+  await exposure.locator("summary").first().click(); // groups start collapsed
   const gold = exposure.getByRole("listitem", { name: "Ouro" });
   const limit = gold.getByTestId("tag-limit");
   await expect(limit).toContainText(/ \/ máx\. 2%$/);
@@ -95,7 +95,7 @@ test("Ouro above its limit: /aporte skips IAU, warns, and buys other internation
 });
 
 test("IAU just below its limit: the suggested purchase stops at the cap", async ({ page, db }) => {
-  await db.update(classes).set({ minPurchase: null }); // the cap alone, without minimums (#38)
+  await db.update(classes).set({ minPurchase: null }); // the cap alone, without minimums
   // A higher score makes IAU want ~R$ 450 of R$ 2.500; a 3,5% cap (IAU holds ~3,4%) only fits ~R$ 90.
   await db.update(assets).set({ importedScore: 20 }).where(eq(assets.ticker, "IAU"));
   await db.update(tagLimits).set({ maxPct: 0.035 }).where(eq(tagLimits.value, "Ouro"));
@@ -103,7 +103,7 @@ test("IAU just below its limit: the suggested purchase stops at the cap", async 
   await page.goto("/");
   const total = brl((await page.getByTestId("total-value").textContent())!);
   const exposure = page.getByRole("region", { name: "Exposição" });
-  await exposure.locator("summary").first().click(); // groups start collapsed (#23)
+  await exposure.locator("summary").first().click(); // groups start collapsed
   const goldRow = exposure.getByRole("listitem", { name: "Ouro" });
   await expect(goldRow.getByTestId("tag-limit")).not.toHaveAttribute("data-over");
   const goldValue = brl((await goldRow.getByTestId("tag-value").textContent())!);

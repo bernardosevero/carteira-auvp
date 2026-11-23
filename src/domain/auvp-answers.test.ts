@@ -59,7 +59,7 @@ const data = (values: Partial<AuvpAssetData> = {}): AuvpAssetData => ({
   ...values,
 });
 
-describe("suggestAnswers with real Analítica responses (fixtures captured for #26)", () => {
+describe("suggestAnswers with real Analítica responses (captured fixtures)", () => {
   it("WEGE3: suggests the 5 objective stock questions, all yes, with evidence", () => {
     const suggestions = byCriterion(
       stockQuestions,

@@ -17,7 +17,7 @@ import { RegisterLine } from "./register-line";
 
 /**
  * The suggestion as the user saw it, frozen while purchases are registered one
- * by one (#24). Each save revalidates the layout, so the page hands down a new
+ * by one. Each save revalidates the layout, so the page hands down a new
  * `suggestion` computed from the updated portfolio; showing it would reshuffle
  * the rows still to buy. The snapshot only moves forward on "Recalcular" (or
  * when the page remounts: a new amount, or leaving and coming back).

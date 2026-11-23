@@ -25,7 +25,7 @@ export interface MaturityProjection {
   net: number | null;
 }
 
-/** Value at maturity of a prefixed bond (#28); null for other indexers or missing data. */
+/** Value at maturity of a prefixed bond; null for other indexers or missing data. */
 export function projectAtMaturity(a: EvaluatedAsset, today: string): MaturityProjection | null {
   const { indexer, rate, maturityDate, purchaseDate, taxExempt } = a.asset;
   if (indexer !== "pre" || rate === null || !maturityDate || a.valueBRL === null) return null;

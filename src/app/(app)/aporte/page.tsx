@@ -3,7 +3,7 @@ import { ContributionPlan } from "@/features/contribution/contribution-plan";
 import { suggestContribution } from "@/features/contribution/queries";
 import { parseDecimal } from "@/lib/format";
 
-/** Amount used when the page opens without ?valor= (#18): calculated right away, editable. */
+/** Amount used when the page opens without ?valor=: calculated right away, editable. */
 const DEFAULT_AMOUNT = "2.500";
 
 export default async function ContributionPage({ searchParams }: PageProps<"/aporte">) {

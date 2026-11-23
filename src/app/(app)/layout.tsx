@@ -5,7 +5,7 @@ import { AppNav } from "@/components/app-nav";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 
-// Shared contract (#2): signed-in layout for every M1 route.
+// Shared contract: signed-in layout for every M1 route.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/login");

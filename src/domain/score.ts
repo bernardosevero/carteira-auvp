@@ -1,7 +1,7 @@
 import type { AnswerValue, ScoreEvaluation } from "./types";
 
 /**
- * Score of an asset in a questionnaire-mode class (#1):
+ * Score of an asset in a questionnaire-mode class:
  * - every question answered → Yes − No (origin "answers");
  * - otherwise, the imported (AUVP) score, "unverified" (origin "imported");
  * - neither → "incomplete" (blocks the contribution).

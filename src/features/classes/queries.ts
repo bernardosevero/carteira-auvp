@@ -28,7 +28,7 @@ export async function listTagLimits(): Promise<TagLimit[]> {
   return db.select().from(tagLimits).orderBy(asc(tagLimits.field), asc(tagLimits.value));
 }
 
-/** Values already used by the assets in each tag field, for the limit form (#27). */
+/** Values already used by the assets in each tag field, for the limit form. */
 export async function listTagValues(): Promise<Record<TagField, string[]>> {
   const values: Record<TagField, string[]> = { sector: [], exposure: [], tag: [] };
   const fields = ["sector", "exposure", "tag"] as const;

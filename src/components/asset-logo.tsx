@@ -11,7 +11,7 @@ const FALLBACK_COLOR = "var(--muted-foreground)";
 type State = "loading" | "image" | "fallback";
 
 /**
- * Round logo next to a ticker (#25). The initials on the class color always
+ * Round logo next to a ticker. The initials on the class color always
  * render underneath; the image only covers them once it has loaded and is not
  * the AUVP placeholder, so a missing, failing or placeholder logo shows the
  * initials. `src` is null for Manual assets (generic fixed-income icon), assets
