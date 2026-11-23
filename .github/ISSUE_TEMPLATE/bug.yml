@@ -1,0 +1,43 @@
+name: Bug
+description: Something works differently from what it should.
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Never** paste AUVP sessions, tokens, `.env` values or your real portfolio values. English or Portuguese, both are fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: Steps from a fresh `npm run db:seed` if you can, so it happens with the demo data.
+      placeholder: |
+        1. Go to /aporte
+        2. Type 1.000 and press Calcular
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Version or commit, and local (Docker), local (Neon) or Vercel.
+  - type: textarea
+    id: paths
+    attributes:
+      label: Paths this may touch
+      description: The files or folders a fix may create or edit (e.g. `src/domain/contribution.ts`, `e2e/contribution.spec.ts`). Maintainers complete it if you don't know.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know it's fixed. Each one becomes a test.
+      placeholder: "- [ ] …"

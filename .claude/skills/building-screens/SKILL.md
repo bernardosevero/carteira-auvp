@@ -19,7 +19,7 @@ src/features/<area>/queries.ts           server reads (Drizzle or loadPortfolio)
 src/features/<area>/schema.ts            zod form schema + labels; ActionResult type
 src/features/<area>/actions.ts           "use server": requireUser → safeParse → write → revalidatePath
 src/features/<area>/<thing>.tsx          components ("use client" only when they need state)
-src/components/                          shared pieces (asset chips, theme); ui/ is shadcn (contract)
+src/components/                          shared pieces (asset chips, theme, app-nav); ui/ is shadcn (contract)
 ```
 
 ## Forms and actions
@@ -42,4 +42,15 @@ src/components/                          shared pieces (asset chips, theme); ui/
 
 ## Check
 
-`npm run lint && npm run typecheck && npm test`, e2e for the flow (`/writing-e2e-tests`), and phone screenshots in light and dark before calling it done.
+- A new page gets an e2e spec that starts with `// covers: /<route>`; `npm run e2e:covers` fails otherwise.
+- Pages never import `@/db` or `drizzle-orm` (lint): read through a query in `src/features/<area>/queries.ts`.
+- `npm run format:check && npm run lint && npm run typecheck && npm run test:coverage`, e2e for the flow (`/writing-e2e-tests`), and phone screenshots in light and dark before calling it done.
+
+## Definition of done
+
+- [ ] The page only reads params, calls a feature query and renders a feature component.
+- [ ] Writes go through a server action: `requireUser()`, zod `safeParse`, `revalidatePath`, `ActionResult`.
+- [ ] Copy is pt-BR; identifiers, props and test ids are English.
+- [ ] Works on a phone viewport first, and in both light and dark themes (screenshots looked at).
+- [ ] Rows and controls have unique accessible names; icon-only controls have an `aria-label`.
+- [ ] An e2e spec with `// covers: /<route>` exercises the flow, and the checks above are green.
