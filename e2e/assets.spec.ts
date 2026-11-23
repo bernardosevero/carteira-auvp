@@ -1,3 +1,4 @@
+// covers: /ativos, /ativos/novo, /ativos/[id]
 import { expect, test } from "./fixtures";
 
 test("lists assets grouped by class with search", async ({ page }) => {

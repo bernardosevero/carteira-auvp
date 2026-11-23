@@ -1,0 +1,6 @@
+# Commits that only reformat code. `git blame` skips them once you run (one time per clone):
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub's blame view reads this file on its own.
+#
+# chore: format the codebase with prettier (carteira-auvp#1)
+0d3556c9cf88d8a0d1f48a8f853430f5e0bbd44b

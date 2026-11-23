@@ -229,6 +229,27 @@ describe("suggestAnswers rules", () => {
     });
   });
 
+  it("FII Dividendos: a single year of history names that year alone", () => {
+    const dividends = realEstateQuestions[3];
+    const oneYear = data({
+      isFund: true,
+      dividendYears: [{ year: 2025, total: 12, paymentMonths: 12 }],
+    });
+    expect(suggestAnswers([dividends], oneYear)[0]).toMatchObject({
+      answer: "no",
+      evidence: "Rendimentos em 10+ meses em 1 de 4 anos (2025)",
+    });
+  });
+
+  it("an asset AUVP has no data for gets no suggestion from any rule", () => {
+    expect(suggestAnswers(stockQuestions, data())).toEqual([]);
+    expect(suggestAnswers(realEstateQuestions, data({ isFund: true }))).toEqual([]);
+    // Years exist but the indicator a rule reads is missing in all of them.
+    const blank = data({ years: [year(2024), year(2025), year(2026)] });
+    expect(suggestAnswers(stockQuestions, blank)).toEqual([]);
+    expect(suggestAnswers(realEstateQuestions, { ...blank, isFund: true })).toEqual([]);
+  });
+
   it("criteria match ignoring case and accents, but only in their questionnaire", () => {
     const lower = { ...roeQuestion, criterion: "roe" };
     expect(suggestAnswers([lower], roe([6, 7, 8, 9, 10]))).toHaveLength(1);

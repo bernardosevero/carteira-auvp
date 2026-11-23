@@ -1,3 +1,4 @@
+// covers: /questionario, /questionario/[assetId], /questionario/perguntas
 import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { answers, auvpCredentials, questions } from "../src/db/schema";

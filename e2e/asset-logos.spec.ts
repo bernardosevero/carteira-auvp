@@ -1,3 +1,4 @@
+// covers: /, /ativos, /questionario, /aporte
 import type { Page, Request } from "@playwright/test";
 import { E2E_BASE_URL } from "./env";
 import { expect, test } from "./fixtures";

@@ -1,0 +1,13 @@
+# Optional local hooks: format and lint the staged files before each commit.
+# Not installed automatically. To use them: `npx lefthook install` (and `npx lefthook uninstall`
+# to stop). CI runs the same checks on every PR either way.
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.{ts,tsx,mts,mjs,js,json,css,md,yml,yaml}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint:
+      glob: "*.{ts,tsx,mts,mjs}"
+      run: npx eslint {staged_files}

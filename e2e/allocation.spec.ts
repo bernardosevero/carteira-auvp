@@ -1,3 +1,4 @@
+// covers: /
 import { eq } from "drizzle-orm";
 import { assets, classes } from "../src/db/schema";
 import { expect, test } from "./fixtures";

@@ -1,3 +1,4 @@
+// covers: /
 import { expect, test } from "./fixtures";
 
 const isDark = (page: import("@playwright/test").Page) =>

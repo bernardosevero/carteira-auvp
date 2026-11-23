@@ -1,3 +1,4 @@
+// covers: /, /ativos, /ativos/novo
 import { eq } from "drizzle-orm";
 import { assets } from "../src/db/schema";
 import { netOfTax, projectPrefixed } from "../src/domain/fixed-income";

@@ -1,0 +1,48 @@
+name: PR title
+
+# PRs are squash-merged, so the PR title becomes the commit on main. It must be a conventional
+# commit with the types and scopes listed in AGENTS.md.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6.1.2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            chore
+            refactor
+            test
+          # Keep in sync with "Scopes in use" in AGENTS.md. Dependabot uses `deps` and `deps-dev`.
+          scopes: |
+            domain
+            server
+            quotes
+            auvp
+            allocation
+            contribution
+            assets
+            classes
+            questionnaire
+            auth
+            seed
+            ci
+            deps
+            deps-dev
+          requireScope: false
+          # Lowercase description, like the commits: "feat(assets): add the sector field".
+          subjectPattern: ^(?![A-Z]).+[^.]$
+          subjectPatternError: |
+            The description "{subject}" must start lowercase and not end with a period.
