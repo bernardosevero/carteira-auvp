@@ -12,6 +12,11 @@ updates:
         patterns: ["*"]
         # Majors usually need code changes; they come as their own PRs.
         update-types: [minor, patch]
+    ignore:
+      # The types follow the Node runtime (24 in CI and on Vercel), not the latest Node:
+      # newer majors type APIs that the runtime doesn't have. Bump with the runtime.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
       include: scope
