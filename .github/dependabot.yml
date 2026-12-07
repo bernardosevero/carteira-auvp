@@ -13,8 +13,9 @@ updates:
         # Majors usually need code changes; they come as their own PRs.
         update-types: [minor, patch]
     ignore:
-      # The types follow the Node runtime (24 in CI and on Vercel), not the latest Node:
-      # newer majors type APIs that the runtime doesn't have. Bump with the runtime.
+      # The types follow the minimum supported Node (24: README, CI), not the latest Node:
+      # newer majors type APIs that Node 24 doesn't have, even if a deploy runs a newer Node.
+      # Bump together with the minimum and CI's node-version.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     commit-message:
