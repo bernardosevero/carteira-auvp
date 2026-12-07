@@ -48,10 +48,13 @@ function builtInRules(): Rule[] {
   ];
 }
 
-/** The number as a whole token: 9.81 also matches 9,81 (pt-BR), but not 19.81, 9.812 or B9. */
+/**
+ * The number as a whole token: 9.81 also matches 9,81 (pt-BR) and "9.81." at the end of a
+ * sentence, but not 19.81, 9.812, B9 or a longer dotted version such as 9.81.0.
+ */
 function exactNumber(n: string): RegExp {
   const body = escape(n).replace(/\\\./, "[.,]");
-  return new RegExp(`(^|[^0-9A-Za-z.,])${body}([^0-9A-Za-z]|[.,](?![0-9])|$)`);
+  return new RegExp(`(^|[^0-9A-Za-z.,])${body}([^0-9A-Za-z.,]|[.,](?![0-9])|$)`);
 }
 
 function localRules(path: string): Rule[] {
