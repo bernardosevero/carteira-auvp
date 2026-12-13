@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { USDBRL_QUOTE_ID, type Currency } from "@/domain/types";
 import { FAKE_PRICES } from "./fake-prices";
 
@@ -146,11 +147,15 @@ export async function fetchUsdBrl(fetchFn: Fetch): Promise<FetchedQuote> {
   };
 }
 
-/** Settles a provider call; failures are logged (they only carry provider and status, never the token). */
+/**
+ * Settles a provider call; failures are logged (they only carry provider and status, never the token).
+ * Next's own signals (a no-store fetch while it probes a route for prerendering) go back to Next.
+ */
 const settle = async <T>(id: string, promise: Promise<T>): Promise<T | Error> => {
   try {
     return await promise;
   } catch (error) {
+    unstable_rethrow(error);
     const err = error instanceof Error ? error : new Error(String(error));
     console.warn(`[quotes] ${id}: ${err.message}`);
     return err;

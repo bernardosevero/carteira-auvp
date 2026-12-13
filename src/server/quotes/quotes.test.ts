@@ -1,3 +1,4 @@
+import { DynamicServerError } from "next/dist/client/components/hooks-server-context";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Quote } from "@/domain/types";
 import { getQuotesWith, QUOTE_TTL_MS, type QuoteStore } from "./cache";
@@ -117,6 +118,18 @@ describe("live providers", () => {
       "[quotes] ITSA4: brapi: HTTP 500",
       "[quotes] ITSA4: yahoo: HTTP 500",
     ]);
+  });
+
+  it("hands Next's dynamic-usage signal back instead of logging it as a failure", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const signal = new DynamicServerError("Route / couldn't be rendered statically");
+    const fetchFn = vi.fn(async () => {
+      throw signal;
+    });
+    await expect(
+      liveFetcher(fetchFn as typeof fetch, TOKEN)([{ id: "ITSA4", kind: "B3" }]),
+    ).rejects.toBe(signal);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it(`sends at most ${BRAPI_CONCURRENCY} brapi requests at a time`, async () => {
