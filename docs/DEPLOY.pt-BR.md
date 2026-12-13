@@ -79,6 +79,16 @@ A saída deve ser `Seed ok: 7 classes, 17 questions, 34 assets, 6 answers, 1 tag
 - [ ] O login com outra conta do GitHub é recusado ("Este e-mail não tem acesso.").
 - [ ] `/` mostra o patrimônio, e "Atualizar cotações" traz preços reais.
 
+## 8. Como atualizar a sua instância
+
+As versões novas saem em [bernardosevero/carteira-auvp](https://github.com/bernardosevero/carteira-auvp) (veja o [CHANGELOG.md](../CHANGELOG.md)). Para trazer uma para o seu fork:
+
+1. No GitHub, abra o seu fork e clique em **Sync fork → Update branch**. Pelo terminal: `git fetch upstream && git merge upstream/main && git push` (o `upstream` é configurado como no [CONTRIBUTING.pt-BR.md](../CONTRIBUTING.pt-BR.md#upstream-ou-fork)).
+2. O push na `main` faz a Vercel publicar, e o deploy aplica as migrações novas antes do build (procure `migrations applied successfully` no log do build).
+3. No seu computador: `npm install && npm run db:migrate` no branch `dev`.
+
+As migrações só acrescentam tabelas e colunas, então os seus dados continuam lá. Se você mudou arquivos no seu fork e a sincronização der conflito, resolva o merge à mão: mantenha as suas mudanças pequenas e em commits separados para isso ser raro.
+
 ## Problemas comuns
 
 - **"The redirect_uri is not associated with this application" no GitHub**: a redirect URI do passo 3 precisa ser idêntica ao domínio (com `https`, terminando em `/api/auth/callback/github`).
