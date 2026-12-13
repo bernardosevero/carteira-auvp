@@ -444,6 +444,46 @@ function TagPct({ t, field, limits }: { t: TagSummary; field: TagField; limits: 
   );
 }
 
+const FIRST_STEPS: { href: string; label: string; detail: string }[] = [
+  { href: "/classes", label: "Crie as classes", detail: "com a meta de cada uma, somando 100%." },
+  {
+    href: "/questionario/perguntas",
+    label: "Cadastre as perguntas",
+    detail: "dos questionários de Ações e FIIs.",
+  },
+  { href: "/ativos/novo", label: "Cadastre os ativos", detail: "com quantidade e preço médio." },
+  { href: "/questionario", label: "Responda os questionários", detail: "de cada ativo." },
+  { href: "/aporte", label: "Calcule o aporte", detail: "com o valor do mês." },
+];
+
+/** A fresh instance has no classes: say where to start instead of showing an empty list. */
+function FirstSteps() {
+  return (
+    <section
+      aria-labelledby="first-steps"
+      className="flex flex-col gap-3 rounded-xl border p-4 text-sm"
+    >
+      <h2 id="first-steps" className="font-semibold">
+        Primeiros passos
+      </h2>
+      <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+        {FIRST_STEPS.map((s) => (
+          <li key={s.href}>
+            <Link href={s.href} className="font-medium underline underline-offset-2">
+              {s.label}
+            </Link>{" "}
+            <span className="text-muted-foreground">{s.detail}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-muted-foreground">
+        Para o app sugerir respostas pela AUVP, rode <code>npm run auvp:login</code> no seu
+        computador.
+      </p>
+    </section>
+  );
+}
+
 export function AllocationDashboard({
   evaluation,
   quotesUpdatedAt,
@@ -484,20 +524,24 @@ export function AllocationDashboard({
 
       <PortfolioDonut classes={evaluation.classes} />
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Classes</h2>
-        <ul className="flex flex-col gap-2">
-          {evaluation.classes.map((c) => (
-            <ClassCard
-              key={c.assetClass.id}
-              c={c}
-              assets={byClass(c.assetClass.id)}
-              scale={scale}
-              today={today}
-            />
-          ))}
-        </ul>
-      </section>
+      {evaluation.classes.length === 0 ? (
+        <FirstSteps />
+      ) : (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">Classes</h2>
+          <ul className="flex flex-col gap-2">
+            {evaluation.classes.map((c) => (
+              <ClassCard
+                key={c.assetClass.id}
+                c={c}
+                assets={byClass(c.assetClass.id)}
+                scale={scale}
+                today={today}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {tagGroups.length > 0 && (
         <div className="flex flex-col gap-2">

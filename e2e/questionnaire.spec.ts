@@ -145,6 +145,29 @@ test("manages questions: add, edit, reorder and delete", async ({ page }) => {
   await expect(items(page)).toHaveCount(6);
 });
 
+test("an empty questionnaire says where to start, and the criterion lists what AUVP answers", async ({
+  page,
+  db,
+}) => {
+  await db.delete(questions).where(eq(questions.questionnaire, "real_estate"));
+
+  await page.goto("/questionario/perguntas?q=real_estate");
+  await expect(items(page)).toHaveCount(0);
+  await expect(page.getByRole("main")).toContainText("Nenhuma pergunta ainda.");
+
+  await page.getByRole("button", { name: "Nova pergunta" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Critério")).toHaveAccessibleDescription(
+    "A AUVP sugere a resposta para os critérios P/VP, DIVIDENDOS. Os outros você responde à mão.",
+  );
+
+  await page.goto("/questionario/perguntas?q=stocks");
+  await expect(page.getByRole("main")).not.toContainText("Nenhuma pergunta ainda.");
+  await page.getByRole("button", { name: "Nova pergunta" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Critério")).toHaveAccessibleDescription(
+    /ROE, CAGR, DIVIDENDOS, TAMANHO, POUCO ENDIVIDADA\./,
+  );
+});
+
 test("WEGE3: AUVP preview with evidence, saves only on confirm and keeps a manual answer unless ticked", async ({
   page,
   db,

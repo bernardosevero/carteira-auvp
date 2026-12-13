@@ -63,6 +63,16 @@ Para publicar a sua instância na **Vercel + Neon** com login pelo GitHub, siga 
 2. Preencha `AUTH_GITHUB_ID` e `AUTH_GITHUB_SECRET`, e gere o `AUTH_SECRET` com `npx auth secret`.
 3. Só os e-mails de `ALLOWED_EMAILS` conseguem entrar. Use o e-mail **principal** da conta do GitHub, mesmo que ele seja privado no perfil.
 
+### Primeiros passos com os seus dados
+
+Sem o seed, a página inicial mostra estes passos, nesta ordem:
+
+1. **Classes** (`/classes`): uma por classe estratégica, com a meta. As metas somam 100%. Escolha o modo _questionário_ (Ações ou FIIs) onde os ativos ganham nota, e _manual_ onde você digita um peso.
+2. **Perguntas** (`/questionario/perguntas`): digite as perguntas dos seus questionários, na ordem em que você responde. Os textos das perguntas da AUVP nunca entram neste repo. Com o critério `ROE`, `CAGR`, `DIVIDENDOS`, `TAMANHO`, `POUCO ENDIVIDADA` (ações) ou `P/VP`, `DIVIDENDOS` (FIIs), o "Sugerir pela AUVP" responde a pergunta (veja [docs/auvp-import.md](docs/auvp-import.md)).
+3. **Ativos** (`/ativos/novo`): ticker, classe, quantidade e preço médio. Os tickers da B3 têm cotação mesmo sem `BRAPI_TOKEN` (o Yahoo Finance é o reserva).
+4. **Respostas** (`/questionario`): à mão, ou com "Sugerir pela AUVP" depois do `npm run auvp:login`.
+5. **Aporte** (`/aporte`): digite o valor e use "Registrar" em cada compra feita, para atualizar a quantidade e o preço médio.
+
 ## Variáveis de ambiente
 
 | Variável                                | Uso                                                                                                                                             |

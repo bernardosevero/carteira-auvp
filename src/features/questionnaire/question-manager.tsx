@@ -15,12 +15,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { AUVP_RULES } from "@/domain/auvp-answers";
 import type { Question, Questionnaire } from "@/domain/types";
 import { createQuestion, deleteQuestion, moveQuestion, updateQuestion } from "./actions";
 import { QUESTIONNAIRE_TABS } from "./labels";
 import type { ActionResult } from "./schema";
+
+/** Criteria "Sugerir pela AUVP" can answer, so people typing their own questions use the same names. */
+const auvpCriteria = (questionnaire: Questionnaire) => [
+  ...new Set(AUVP_RULES.filter((r) => r.questionnaire === questionnaire).map((r) => r.criterion)),
+];
 
 function QuestionDialog({
   question,
@@ -74,7 +80,12 @@ function QuestionDialog({
                 value={criterion}
                 onChange={(e) => setCriterion(e.target.value)}
                 required
+                aria-describedby="question-criterion-hint"
               />
+              <FieldDescription id="question-criterion-hint">
+                A AUVP sugere a resposta para os critérios {auvpCriteria(questionnaire).join(", ")}.
+                Os outros você responde à mão.
+              </FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="question-text">Pergunta</FieldLabel>
@@ -183,7 +194,13 @@ export function QuestionManager({
         ))}
       </nav>
 
-      <ol className="flex flex-col divide-y rounded-xl border">
+      {questions.length === 0 && (
+        <p className="rounded-xl border p-4 text-sm text-muted-foreground">
+          Nenhuma pergunta ainda. Use “Nova pergunta” para cadastrar as perguntas deste
+          questionário, na ordem em que você as responde.
+        </p>
+      )}
+      <ol className="flex flex-col divide-y rounded-xl border empty:hidden">
         {questions.map((q, i) => (
           <li key={q.id} aria-label={q.criterion} className="flex items-start gap-2 p-3">
             <div className="min-w-0 flex-1 text-sm">

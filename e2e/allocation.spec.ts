@@ -21,6 +21,25 @@ test("shows the portfolio by class against the targets", async ({ page, db }) =>
   await expect(international.getByTestId("class-status")).toHaveText("na meta");
 });
 
+test("a fresh instance with no classes shows the first steps", async ({ page, db }) => {
+  // Cascades to answers; classes go last so no asset points at them.
+  await db.delete(assets);
+  await db.delete(classes);
+
+  await page.goto("/");
+  const steps = page.getByRole("region", { name: "Primeiros passos" });
+  await expect(steps.getByRole("listitem")).toHaveCount(5);
+  await expect(steps.getByRole("link", { name: "Crie as classes" })).toHaveAttribute(
+    "href",
+    "/classes",
+  );
+  await expect(steps).toContainText("npm run auvp:login");
+  await expect(page.getByRole("heading", { name: "Classes" })).toBeHidden();
+
+  await steps.getByRole("link", { name: "Cadastre as perguntas" }).click();
+  await expect(page).toHaveURL(/\/questionario\/perguntas$/);
+});
+
 test("expanding Renda Fixa shows its assets", async ({ page }) => {
   await page.goto("/");
   const fixed = page.getByRole("listitem", { name: "Renda Fixa", exact: true });
