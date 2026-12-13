@@ -79,6 +79,16 @@ The output should be `Seed ok: 7 classes, 17 questions, 34 assets, 6 answers, 1 
 - [ ] Signing in with another GitHub account is refused ("Este e-mail não tem acesso.").
 - [ ] `/` shows the total value, and "Atualizar cotações" brings real prices.
 
+## 8. Updating your instance
+
+New versions land in [bernardosevero/carteira-auvp](https://github.com/bernardosevero/carteira-auvp) (see [CHANGELOG.md](../CHANGELOG.md)). To bring one into your fork:
+
+1. On GitHub, open your fork and click **Sync fork → Update branch**. With a terminal instead: `git fetch upstream && git merge upstream/main && git push` (`upstream` setup in [CONTRIBUTING.md](../CONTRIBUTING.md#upstream-or-fork)).
+2. The push to `main` makes Vercel deploy, and the deploy applies any new migration before the build (look for `migrations applied successfully` in the build log).
+3. Locally: `npm install && npm run db:migrate` against your `dev` branch.
+
+Migrations only add tables and columns, so your data stays. If you changed files in your fork and the sync conflicts, merge by hand: keep your changes small and in their own commits so this stays rare.
+
 ## Common problems
 
 - **"The redirect_uri is not associated with this application" on GitHub**: the redirect URI from step 3 must match the domain exactly (with `https`, ending in `/api/auth/callback/github`).
