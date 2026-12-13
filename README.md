@@ -63,6 +63,16 @@ To publish your instance on **Vercel + Neon** with GitHub login, follow [docs/DE
 2. Fill in `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, and generate `AUTH_SECRET` with `npx auth secret`.
 3. Only the e-mails in `ALLOWED_EMAILS` can sign in. Use the **primary** e-mail of the GitHub account, even if it is private on your profile.
 
+### First steps with your own data
+
+Skip the seed and the home page shows these steps in order:
+
+1. **Classes** (`/classes`): one per strategic class, with a target. The targets add up to 100%. Pick _questionnaire_ mode (Stocks or FIIs) where assets are scored, _manual_ where you type a weight.
+2. **Questions** (`/questionario/perguntas`): type the questions of your questionnaires, in the order you answer them. AUVP's own question texts never ship in this repo. Name the criterion `ROE`, `CAGR`, `DIVIDENDOS`, `TAMANHO`, `POUCO ENDIVIDADA` (stocks) or `P/VP`, `DIVIDENDOS` (FIIs) and "Sugerir pela AUVP" can answer it (see [docs/auvp-import.md](docs/auvp-import.md)).
+3. **Assets** (`/ativos/novo`): ticker, class, quantity and average price. B3 tickers are quoted even without `BRAPI_TOKEN` (Yahoo Finance fallback).
+4. **Answers** (`/questionario`): by hand, or with "Sugerir pela AUVP" after `npm run auvp:login`.
+5. **Contribution** (`/aporte`): type the amount, then "Registrar" each purchase you make to update the quantity and average price.
+
 ## Environment variables
 
 | Variable                                | Use                                                                                                                                    |
