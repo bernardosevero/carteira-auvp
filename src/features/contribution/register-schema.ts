@@ -25,8 +25,8 @@ function hasAtMostDecimals(value: number, decimals: number): boolean {
 }
 
 /**
- * Source-specific rule: whole shares on B3, up to 6 decimals on US and
- * Crypto (the same precision the suggestion uses), cents for Manual (the
+ * Source-specific rule: whole shares on B3, up to 6 decimals on US,
+ * Crypto and Fund (the same precision the suggestion uses), cents for Manual (the
  * "quantity" is the value in R$). Returns the error message, if any.
  */
 export function quantityError(source: Source, quantity: number): string | null {
@@ -35,6 +35,7 @@ export function quantityError(source: Source, quantity: number): string | null {
       return Number.isInteger(quantity) ? null : "Na B3 a quantidade deve ser inteira";
     case "US":
     case "Crypto":
+    case "Fund":
       return hasAtMostDecimals(quantity, 6) ? null : "Use no máximo 6 casas decimais";
     case "Manual":
       return hasAtMostDecimals(quantity, 2) ? null : "Informe o valor em centavos (2 casas)";

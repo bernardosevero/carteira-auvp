@@ -53,6 +53,39 @@ test("creates, edits (class and tag) and deletes a B3 asset", async ({ page, db 
   await expect(page.getByRole("link", { name: "EGIE3" })).toBeHidden();
 });
 
+test("creates an investment fund by its CNPJ and values it by the cota", async ({ page, db }) => {
+  await page.goto("/ativos/novo");
+  await page.getByLabel("Ticker").fill("fundo-demo");
+  await page.getByLabel("Tipo").fill("Fundo");
+  await page.getByLabel("Classe").click();
+  await page.getByRole("option", { name: "Renda Fixa", exact: true }).click();
+  await page.getByLabel("Fonte").click();
+  await page.getByRole("option", { name: "Fundo" }).click();
+  await page.getByLabel("Quantidade").fill("1000,5");
+  await page.getByLabel("CNPJ do fundo").fill("123");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Informe o CNPJ do fundo (14 caracteres)")).toBeVisible();
+  await page.getByLabel("CNPJ do fundo").fill("11222333000181");
+  await page.getByRole("button", { name: "Salvar" }).click();
+
+  await expect(page).toHaveURL(/\/ativos$/);
+  const stored = await db.query.assets.findFirst({
+    where: (a, { eq }) => eq(a.ticker, "FUNDO-DEMO"),
+  });
+  expect(stored).toMatchObject({
+    source: "Fund",
+    quoteId: "11.222.333/0001-81",
+    quantity: 1000.5,
+    currency: "BRL",
+  });
+
+  // 1000,5 cotas × the fake R$ 1,234567.
+  await page.goto("/");
+  const fixed = page.getByRole("listitem", { name: "Renda Fixa", exact: true });
+  await fixed.locator("summary").click();
+  await expect(fixed.getByRole("listitem", { name: "FUNDO-DEMO" })).toContainText("R$ 1.235,18");
+});
+
 test("form rejects a fractional B3 quantity, a Manual asset without value and a duplicate ticker", async ({
   page,
 }) => {

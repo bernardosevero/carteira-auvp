@@ -28,7 +28,7 @@ export function quoteRequestsFor(list: Pick<Asset, "source" | "quoteId">[]): Quo
 
 /**
  * Quotes by id, served from the `quotes` table when younger than 15 minutes
- * and refetched otherwise (or always, with `force`). "USDBRL" is the exchange rate.
+ * (6 hours for funds) and refetched otherwise (or always, with `force`). "USDBRL" is the exchange rate.
  */
 export async function getQuotes(
   ids: string[],

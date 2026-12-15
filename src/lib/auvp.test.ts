@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { Source } from "@/domain/types";
 import { auvpAnalyticsUrl } from "./auvp";
 
-const url = (ticker: string, type: string, source: "B3" | "US" | "Crypto" | "Manual") =>
+const url = (ticker: string, type: string, source: Source) =>
   auvpAnalyticsUrl({ ticker, type, source });
 
 describe("auvpAnalyticsUrl", () => {
@@ -21,6 +22,7 @@ describe("auvpAnalyticsUrl", () => {
   it("has no link for crypto, Manual fixed income and BDRs", () => {
     expect(url("BTC", "Cripto", "Crypto")).toBeNull();
     expect(url("LCA-DEMO", "RF Privada", "Manual")).toBeNull();
+    expect(url("FUNDO-DEMO", "Fundo", "Fund")).toBeNull();
     expect(url("H1SB34", "BDR", "B3")).toBeNull();
   });
 

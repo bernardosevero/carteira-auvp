@@ -45,6 +45,7 @@ describe("quantityError", () => {
     expect(quantityError("Crypto", 0.1 + 0.2)).toBeNull();
     expect(quantityError("US", 0.0827271)).toBe("Use no máximo 6 casas decimais");
     expect(quantityError("Crypto", 0.0000001)).toBe("Use no máximo 6 casas decimais");
+    expect(quantityError("Fund", 498.302127)).toBeNull();
   });
 
   it("takes the Manual value in cents", () => {

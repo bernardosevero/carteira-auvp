@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { Source } from "@/domain/types";
 import { assetLogoUrl, tickerInitials } from "./asset-logo";
 
-const url = (
-  ticker: string,
-  type: string,
-  source: "B3" | "US" | "Crypto" | "Manual",
-  quoteId: string | null = ticker,
-) => assetLogoUrl({ ticker, type, source, quoteId });
+const url = (ticker: string, type: string, source: Source, quoteId: string | null = ticker) =>
+  assetLogoUrl({ ticker, type, source, quoteId });
 
 const AUVP = "https://analitica.auvp.com.br/api/cdn/images/assets";
 
@@ -29,6 +26,7 @@ describe("assetLogoUrl", () => {
 
   it("has no logo for Manual, BDRs and unknown coins", () => {
     expect(url("LCA-DEMO", "RF Privada", "Manual", null)).toBeNull();
+    expect(url("FUNDO-DEMO", "Fundo", "Fund", "11.222.333/0001-81")).toBeNull();
     expect(url("AAPL34", "BDR", "B3")).toBeNull();
     expect(url("XYZ", "Cripto", "Crypto", "xyz-coin")).toBeNull();
     expect(url("XYZ", "Cripto", "Crypto", null)).toBeNull();

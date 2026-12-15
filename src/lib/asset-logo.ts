@@ -34,14 +34,14 @@ const COINGECKO_IMAGES: Record<string, string> = {
 
 /**
  * Logo of an asset: AUVP Analítica for B3/US, CoinGecko for listed
- * coins, null for Manual fixed income, BDRs (AUVP only has the placeholder)
+ * coins, null for Manual fixed income, investment funds, BDRs (AUVP only has the placeholder)
  * and unknown coins. The caller shows a fallback when it is null.
  */
 export function assetLogoUrl(
   asset: Pick<Asset, "ticker" | "type" | "source" | "quoteId">,
 ): string | null {
   const ticker = encodeURIComponent(asset.ticker.trim().toUpperCase());
-  if (!ticker || asset.source === "Manual") return null;
+  if (!ticker || asset.source === "Manual" || asset.source === "Fund") return null;
   if (asset.source === "Crypto") {
     const path = COINGECKO_IMAGES[asset.quoteId?.trim().toLowerCase() ?? ""];
     return path ? `https://coin-images.coingecko.com/coins/images/${path}` : null;

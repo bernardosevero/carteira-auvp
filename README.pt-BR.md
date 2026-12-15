@@ -19,7 +19,7 @@ Cada pessoa roda **a própria instância**: um fork deste repositório, com o pr
 - **Notas.** Classes no modo _questionário_ pesam os ativos pela nota: um ponto por "sim", menos um por "não". Classes no modo _manual_ usam um peso que você digita.
 - **Sugestão de aporte.** Digite um valor e veja as compras: quantas cotas de cada ativo, a que preço, e o percentual antes e depois.
 - **Limites por tag** (ex.: no máximo 20% num setor), **compra mínima** por classe ou ativo e **renda fixa** com indexador, taxa e vencimento.
-- **Cotações** da brapi (B3), do Yahoo Finance (EUA e reserva), da CoinGecko (cripto) e da AwesomeAPI (dólar), com cache de 15 minutos.
+- **Cotações** da brapi (B3), do Yahoo Finance (EUA e reserva), da CoinGecko (cripto), da CVM (fundos de investimento) e da AwesomeAPI (dólar), com cache de 15 minutos (6 horas para fundos, que a CVM publica uma vez por dia).
 - **AUVP, só leitura.** Depois que você conecta a sua conta, o app pode sugerir respostas dos questionários a partir dos dados da Analítica (ROE, CAGR, dividendos, P/VP…). Ele nunca escreve na AUVP. Veja [docs/auvp.md](docs/auvp.md) (em inglês).
 
 O app não escolhe ativos nem recomenda nada fora da sua carteira: ele divide o dinheiro entre os ativos que você cadastrou, seguindo as regras que você definiu.
@@ -69,7 +69,7 @@ Sem o seed, a página inicial mostra estes passos, nesta ordem:
 
 1. **Classes** (`/classes`): uma por classe estratégica, com a meta. As metas somam 100%. Escolha o modo _questionário_ (Ações ou FIIs) onde os ativos ganham nota, e _manual_ onde você digita um peso.
 2. **Perguntas** (`/questionario/perguntas`): digite as perguntas dos seus questionários, na ordem em que você responde. Os textos das perguntas da AUVP nunca entram neste repo. Com o critério `ROE`, `CAGR`, `DIVIDENDOS`, `TAMANHO`, `POUCO ENDIVIDADA` (ações) ou `P/VP`, `DIVIDENDOS` (FIIs), o "Sugerir pela AUVP" responde a pergunta (veja [docs/auvp-import.md](docs/auvp-import.md)).
-3. **Ativos** (`/ativos/novo`): ticker, classe, quantidade e preço médio. Os tickers da B3 têm cotação mesmo sem `BRAPI_TOKEN` (o Yahoo Finance é o reserva).
+3. **Ativos** (`/ativos/novo`): ticker, classe, quantidade e preço médio. Os tickers da B3 têm cotação mesmo sem `BRAPI_TOKEN` (o Yahoo Finance é o reserva). Um fundo de investimento usa a fonte **Fundo** e o CNPJ dele; fundos com várias subclasses não têm cotação automática, então cadastre esses como **Manual**.
 4. **Respostas** (`/questionario`): à mão, ou com "Sugerir pela AUVP" depois do `npm run auvp:login`.
 5. **Aporte** (`/aporte`): digite o valor e use "Registrar" em cada compra feita, para atualizar a quantidade e o preço médio.
 
@@ -132,7 +132,7 @@ flowchart TD
     features["src/features/#lt;área#gt;/<br/>componentes · queries · server actions (zod)"]
     domain["src/domain/<br/>regras puras: score · allocation · contribution · auvp-answers · fixed-income"]
     portfolio["src/server/portfolio.ts<br/>loadPortfolio()"]
-    quotes["src/server/quotes/<br/>cache de 15 min · getQuotes · refreshQuotes"]
+    quotes["src/server/quotes/<br/>cache de 15 min (fundos 6 h) · getQuotes · refreshQuotes"]
     auvp["src/server/auvp/<br/>cliente AUVP só leitura · analytics (dados do questionário)<br/>E2E=true: fixtures, sem rede"]
     auvpApi["src/app/api/auvp/*<br/>status + proxy de leitura"]
     db[("Postgres — Drizzle<br/>classes · assets · tag_limits · questions · answers · quotes · auvp_credentials")]
@@ -143,6 +143,7 @@ flowchart TD
     brapi["brapi (B3)"]
     yahoo["Yahoo Finance (EUA · reserva do dólar)"]
     coingecko["CoinGecko (cripto)"]
+    cvm["Dados abertos da CVM (fundos de investimento)"]
     awesome["AwesomeAPI (dólar)"]
     auvpExt["AUVP: Analítica · Finanças · Comunidade · Carteira"]
   end
@@ -158,7 +159,7 @@ flowchart TD
   portfolio --> db
   portfolio --> quotes
   quotes --> db
-  quotes --> brapi & yahoo & coingecko & awesome
+  quotes --> brapi & yahoo & coingecko & cvm & awesome
   auvpApi --> auvp
   features -- "Sugerir pela AUVP (questionário)" --> auvp
   auvp -- "sessões criptografadas" --> db

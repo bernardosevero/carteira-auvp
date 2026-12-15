@@ -5,13 +5,13 @@ const BASE = "https://analitica.auvp.com.br";
 /**
  * AUVP Analítica detail page of an asset, derived from its type/source.
  * Routes checked in the browser: /acoes, /fiis (also Fiagro), /etfs (BR and
- * US, including VNQ), /reits and /stocks. BDRs have no page (404), and crypto
- * and Manual fixed income are not covered, so they get no link.
+ * US, including VNQ), /reits and /stocks. BDRs have no page (404), and crypto,
+ * investment funds and Manual fixed income are not covered, so they get no link.
  */
 export function auvpAnalyticsUrl(asset: Pick<Asset, "ticker" | "type" | "source">): string | null {
   const type = asset.type.toUpperCase();
   const ticker = encodeURIComponent(asset.ticker.trim().toUpperCase());
-  if (!ticker || asset.source === "Crypto" || asset.source === "Manual" || type.includes("BDR"))
+  if (!ticker || ["Crypto", "Fund", "Manual"].includes(asset.source) || type.includes("BDR"))
     return null;
 
   if (type.includes("ETF")) return `${BASE}/etfs/${ticker}`;

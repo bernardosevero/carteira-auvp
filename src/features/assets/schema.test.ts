@@ -55,6 +55,20 @@ describe("assetFormSchema", () => {
     expect(issues({ ...base, source: "Crypto", quantity: "0.005" })).toEqual([]);
   });
 
+  it("a fund is identified by its CNPJ, stored punctuated, and accepts fractions", () => {
+    const fund = { ...base, source: "Fund" as const, quantity: "498,302127" };
+    for (const quoteId of ["11222333000181", " 11.222.333/0001-81 "])
+      expect(assetFormSchema.parse({ ...fund, quoteId }).quoteId).toBe("11.222.333/0001-81");
+    // Alphanumeric CNPJ (issued since July 2026).
+    expect(assetFormSchema.parse({ ...fund, quoteId: "12abc34501de35" }).quoteId).toBe(
+      "12.ABC.345/01DE-35",
+    );
+    for (const quoteId of ["", "FUNDO-DEMO", "1122233300018"])
+      expect(issues({ ...fund, quoteId })).toEqual([
+        "quoteId: Informe o CNPJ do fundo (14 caracteres)",
+      ]);
+  });
+
   it("Manual requires a value and drops the quote id", () => {
     expect(issues({ ...base, source: "Manual", quoteId: "" })).toEqual([
       "manualValue: Ativo Manual exige o valor (R$)",
