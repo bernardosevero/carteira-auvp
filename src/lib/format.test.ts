@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatCota,
   formatDate,
   formatIndexerRate,
   formatPct,
@@ -13,6 +14,10 @@ describe("format", () => {
     expect(formatQuantity(26)).toBe("26");
     expect(formatQuantity(0.082727)).toBe("0,082727");
     expect(formatQuantity(1234.5)).toBe("1.234,5");
+  });
+
+  it("formats a fund cota with 6 decimals", () => {
+    expect(formatCota(1.003609054341).replace(/\s/, " ")).toBe("R$ 1,003609");
   });
 
   it("formats percentages and percentage points", () => {

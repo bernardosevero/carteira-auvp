@@ -1,11 +1,13 @@
+import { deflateRawSync } from "node:zlib";
 import { DynamicServerError } from "next/dist/client/components/hooks-server-context";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Quote } from "@/domain/types";
-import { getQuotesWith, QUOTE_TTL_MS, type QuoteStore } from "./cache";
+import { FUND_QUOTE_TTL_MS, getQuotesWith, QUOTE_TTL_MS, type QuoteStore } from "./cache";
 import {
   BRAPI_CONCURRENCY,
   defaultFetcher,
   fakeFetcher,
+  fetchCvm,
   liveFetcher,
   type QuoteRequest,
 } from "./providers";
@@ -167,6 +169,86 @@ describe("live providers", () => {
   });
 });
 
+describe("fetchCvm (investment funds)", () => {
+  const FUND = "11.222.333/0001-81";
+  const OTHER = "44.555.666/0001-00";
+  const CVM = "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_";
+  const HEADER =
+    "TP_FUNDO_CLASSE;CNPJ_FUNDO_CLASSE;ID_SUBCLASSE;DT_COMPTC;VL_TOTAL;VL_QUOTA;VL_PATRIM_LIQ";
+  const row = (cnpj: string, date: string, cota: string, subclass = "") =>
+    `CLASSES - FIF;${cnpj};${subclass};${date};1000.00;${cota};1000.00`;
+
+  /** A zip like CVM's: local header with name and extra field, one deflated CSV, then the directory. */
+  const zip = (...rows: string[]) => {
+    const name = Buffer.from("inf_diario_fi.csv");
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(name.length, 26);
+    header.writeUInt16LE(4, 28);
+    const csv = deflateRawSync([HEADER, ...rows, ""].join("\r\n"));
+    return new Response(
+      Buffer.concat([header, name, Buffer.alloc(4), csv, Buffer.from("PK\x01\x02")]),
+    );
+  };
+  const fetchAt = (routes: Record<string, () => Response>, ids = [FUND]) => {
+    const fetchFn = mockFetch(routes);
+    return {
+      fetchFn,
+      result: fetchCvm(fetchFn as typeof fetch, ids, new Date("2026-01-05T12:00:00Z")),
+    };
+  };
+
+  it("takes the latest day's cota, whatever the row order, in one request", async () => {
+    const { fetchFn, result } = fetchAt(
+      {
+        [`${CVM}202601.zip`]: () =>
+          zip(
+            row(FUND, "2026-01-02", "1.003609054341"),
+            row(FUND, "2026-01-01", "1.000000000000"),
+            row(OTHER, "2026-01-02", "25.5"),
+          ),
+      },
+      [FUND, OTHER],
+    );
+    expect(Object.fromEntries(await result)).toEqual({
+      [FUND]: { price: 1.003609054341, currency: "BRL", provider: "cvm" },
+      [OTHER]: { price: 25.5, currency: "BRL", provider: "cvm" },
+    });
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it("uses last month's file (across the year) when the month or the fund is not published yet", async () => {
+    const december = () => zip(row(FUND, "2025-12-30", "1.5"));
+    for (const january of [() => new Response("", { status: 404 }), () => zip()]) {
+      const { result } = fetchAt({ [`${CVM}202601.zip`]: january, [`${CVM}202512.zip`]: december });
+      expect((await result).get(FUND)).toMatchObject({ price: 1.5 });
+    }
+  });
+
+  it("does not fall back to an old cota when CVM is down", async () => {
+    const { fetchFn, result } = fetchAt({ [CVM]: () => new Response("", { status: 503 }) });
+    await expect(result).rejects.toThrow("cvm: HTTP 503");
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it("gives an error, not a guess, for an unknown fund, a zero cota or several subclasses", async () => {
+    for (const rows of [
+      [],
+      [row(FUND, "2026-01-02", "0")],
+      [row(FUND, "2026-01-02", "1.1", "AAA"), row(FUND, "2026-01-02", "1.2", "BBB")],
+    ]) {
+      const { result } = fetchAt({ [CVM]: () => zip(...rows) });
+      expect((await result).get(FUND)).toBeInstanceOf(Error);
+    }
+  });
+
+  it("is what the live fetcher uses for funds", async () => {
+    const fetchFn = mockFetch({ [CVM]: () => zip(row(FUND, "2026-01-02", "2")) });
+    const result = await liveFetcher(fetchFn as typeof fetch, TOKEN)([{ id: FUND, kind: "Fund" }]);
+    expect(result.get(FUND)).toMatchObject({ price: 2, provider: "cvm" });
+  });
+});
+
 describe("getQuotesWith (15-minute cache)", () => {
   const stored = (
     id: string,
@@ -223,6 +305,20 @@ describe("getQuotesWith (15-minute cache)", () => {
     });
     expect(fetcher).toHaveBeenCalledOnce();
     expect(quotes.ITSA4.price).toBe(11);
+  });
+
+  it("keeps a fund's quote for 6 hours", async () => {
+    const store = memoryStore([
+      stored("FRESH", 1, FUND_QUOTE_TTL_MS - 1000),
+      stored("STALE", 1, FUND_QUOTE_TTL_MS),
+    ]);
+    const fetcher = fixed(2);
+    const requests: QuoteRequest[] = [
+      { id: "FRESH", kind: "Fund" },
+      { id: "STALE", kind: "Fund" },
+    ];
+    await getQuotesWith(store, fetcher, requests, { now: NOW });
+    expect(fetcher).toHaveBeenCalledWith([{ id: "STALE", kind: "Fund" }]);
   });
 
   it("keeps the previous price and records the error when fetching fails", async () => {

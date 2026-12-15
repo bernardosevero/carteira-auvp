@@ -19,7 +19,7 @@ Each person runs **their own instance**: a fork of this repo, their own Postgres
 - **Scores.** Classes in _questionnaire_ mode weigh their assets by a score: one point per "yes", minus one per "no". Classes in _manual_ mode use a weight you type.
 - **Contribution suggestion.** Type an amount and get the purchases: how many shares of each asset, at what price, and the percentage before and after.
 - **Limits by tag** (e.g. at most 20% in one sector), **minimum purchase** per class or asset, and **fixed income** with indexer, rate and maturity.
-- **Quotes** from brapi (B3), Yahoo Finance (US and fallback), CoinGecko (crypto) and AwesomeAPI (USD/BRL), cached for 15 minutes.
+- **Quotes** from brapi (B3), Yahoo Finance (US and fallback), CoinGecko (crypto), CVM (investment funds) and AwesomeAPI (USD/BRL), cached for 15 minutes (6 hours for funds, which CVM publishes once a day).
 - **AUVP, read only.** After you connect your account, the app can suggest questionnaire answers from AUVP's Analítica data (ROE, CAGR, dividends, P/VP…). It never writes to AUVP. See [docs/auvp.md](docs/auvp.md).
 
 The app does not pick assets and does not recommend anything outside your portfolio: it splits the money among the assets you registered, following the rules you set.
@@ -69,7 +69,7 @@ Skip the seed and the home page shows these steps in order:
 
 1. **Classes** (`/classes`): one per strategic class, with a target. The targets add up to 100%. Pick _questionnaire_ mode (Stocks or FIIs) where assets are scored, _manual_ where you type a weight.
 2. **Questions** (`/questionario/perguntas`): type the questions of your questionnaires, in the order you answer them. AUVP's own question texts never ship in this repo. Name the criterion `ROE`, `CAGR`, `DIVIDENDOS`, `TAMANHO`, `POUCO ENDIVIDADA` (stocks) or `P/VP`, `DIVIDENDOS` (FIIs) and "Sugerir pela AUVP" can answer it (see [docs/auvp-import.md](docs/auvp-import.md)).
-3. **Assets** (`/ativos/novo`): ticker, class, quantity and average price. B3 tickers are quoted even without `BRAPI_TOKEN` (Yahoo Finance fallback).
+3. **Assets** (`/ativos/novo`): ticker, class, quantity and average price. B3 tickers are quoted even without `BRAPI_TOKEN` (Yahoo Finance fallback). An investment fund uses the source **Fundo** and its CNPJ; funds with several subclasses have no automatic quote, so add those as **Manual**.
 4. **Answers** (`/questionario`): by hand, or with "Sugerir pela AUVP" after `npm run auvp:login`.
 5. **Contribution** (`/aporte`): type the amount, then "Registrar" each purchase you make to update the quantity and average price.
 
@@ -132,7 +132,7 @@ flowchart TD
     features["src/features/#lt;area#gt;/<br/>components · queries · server actions (zod)"]
     domain["src/domain/<br/>pure rules: score · allocation · contribution · auvp-answers · fixed-income"]
     portfolio["src/server/portfolio.ts<br/>loadPortfolio()"]
-    quotes["src/server/quotes/<br/>15-min cache · getQuotes · refreshQuotes"]
+    quotes["src/server/quotes/<br/>15-min cache (funds 6 h) · getQuotes · refreshQuotes"]
     auvp["src/server/auvp/<br/>read-only AUVP client · analytics (questionnaire data)<br/>E2E=true: fixtures, no network"]
     auvpApi["src/app/api/auvp/*<br/>status + read proxy"]
     db[("Postgres — Drizzle<br/>classes · assets · tag_limits · questions · answers · quotes · auvp_credentials")]
@@ -143,6 +143,7 @@ flowchart TD
     brapi["brapi (B3)"]
     yahoo["Yahoo Finance (US · USD/BRL fallback)"]
     coingecko["CoinGecko (crypto)"]
+    cvm["CVM open data (investment funds)"]
     awesome["AwesomeAPI (USD/BRL)"]
     auvpExt["AUVP: Analítica · Finanças · Comunidade · Carteira"]
   end
@@ -158,7 +159,7 @@ flowchart TD
   portfolio --> db
   portfolio --> quotes
   quotes --> db
-  quotes --> brapi & yahoo & coingecko & awesome
+  quotes --> brapi & yahoo & coingecko & cvm & awesome
   auvpApi --> auvp
   features -- "Suggest from AUVP (questionnaire)" --> auvp
   auvp -- "encrypted sessions" --> db

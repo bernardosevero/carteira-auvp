@@ -2,7 +2,7 @@ import { CircleAlert, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { ClassBadge } from "@/components/asset-chips";
 import { AssetLogo } from "@/components/asset-logo";
-import { formatBRL, formatPct, formatQuantity } from "@/lib/format";
+import { formatBRL, formatCota, formatPct, formatQuantity } from "@/lib/format";
 import { fixLink } from "./fix-links";
 import type { SuggestedPurchase } from "@/domain/types";
 import type { ContributionSuggestion } from "./queries";
@@ -107,7 +107,8 @@ export function ContributionResultView({
                 />
               </span>
               <span className="text-right text-xs tabular-nums" data-testid="purchase-quantity">
-                {formatQuantity(p.quantity)} × {formatBRL(p.priceBRL)}
+                {formatQuantity(p.quantity)} ×{" "}
+                {p.source === "Fund" ? formatCota(p.priceBRL) : formatBRL(p.priceBRL)}
               </span>
               <span className="col-span-2 col-start-2 text-xs text-muted-foreground tabular-nums">
                 {formatPct(p.pctBefore, 2)} → {formatPct(p.pctAfter, 2)} · ideal{" "}

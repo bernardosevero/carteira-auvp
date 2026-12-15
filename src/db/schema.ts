@@ -18,7 +18,7 @@ import {
 
 export const modeEnum = pgEnum("mode", ["questionnaire", "manual"]);
 export const questionnaireEnum = pgEnum("questionnaire", ["stocks", "real_estate"]);
-export const sourceEnum = pgEnum("source", ["B3", "US", "Crypto", "Manual"]);
+export const sourceEnum = pgEnum("source", ["B3", "US", "Crypto", "Manual", "Fund"]);
 export const currencyEnum = pgEnum("currency", ["BRL", "USD"]);
 export const answerEnum = pgEnum("answer", ["yes", "no"]);
 /** Fixed-income indexer: Prefixado, IPCA+, % do CDI, Selic. */
@@ -59,7 +59,7 @@ export const assets = pgTable("assets", {
   /** null = asset without a class (blocks the contribution). */
   classId: integer().references(() => classes.id, { onDelete: "set null" }),
   source: sourceEnum().notNull(),
-  /** Id at the quote provider (ticker, CoinGecko id…); null for Manual source. */
+  /** Id at the quote provider (ticker, CoinGecko id, the fund's CNPJ…); null for Manual source. */
   quoteId: text(),
   currency: currencyEnum().notNull().default("BRL"),
   quantity: numeric({ mode: "number" }).notNull().default(0),
@@ -138,7 +138,7 @@ export const quotes = pgTable("quotes", {
   id: text().primaryKey(),
   price: numeric({ mode: "number" }).notNull(),
   currency: currencyEnum().notNull(),
-  /** Provider that supplied the price (brapi, yahoo, coingecko, awesomeapi, fake). */
+  /** Provider that supplied the price (brapi, yahoo, coingecko, cvm, awesomeapi, fake). */
   provider: text().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull(),
   status: quoteStatusEnum().notNull().default("ok"),

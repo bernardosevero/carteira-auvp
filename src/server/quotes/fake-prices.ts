@@ -34,5 +34,6 @@ export const FAKE_PRICES: Record<string, { price: number; currency: Currency }> 
   VNQ: { price: 92.69, currency: "USD" },
   bitcoin: { price: 428064, currency: "BRL" },
   ethereum: { price: 12410.26, currency: "BRL" },
+  "11.222.333/0001-81": { price: 1.234567, currency: "BRL" },
   USDBRL: { price: 5.3716, currency: "BRL" },
 };

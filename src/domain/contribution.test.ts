@@ -257,6 +257,14 @@ describe("calculateContribution — edge cases", () => {
     expect(r.leftover).toBeCloseTo(0);
   });
 
+  it("buys investment funds in fractional shares at the cota", () => {
+    const c = makeClass({ name: "RF", target: 1 });
+    const fund = makeAsset({ ticker: "FUNDO", classId: c.id, source: "Fund", manualWeight: 1 });
+    const quotes = { FUNDO: makeQuote("FUNDO", 1.25) };
+    const r = run(makeInput({ classes: [c], assets: [fund], quotes }), 500.01);
+    expect(r.purchases).toMatchObject([{ ticker: "FUNDO", priceBRL: 1.25, quantity: 400.008 }]);
+  });
+
   it("buys Manual-source assets by value (price 1, cents)", () => {
     const c = makeClass({ name: "RF", target: 1 });
     const cdb = makeAsset({

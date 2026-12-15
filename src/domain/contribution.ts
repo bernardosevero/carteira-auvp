@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 const EPSILON = 1e-9;
-/** Fractional sources (US, Crypto) are bought with up to 6 decimals. */
+/** Fractional sources (US, Crypto, Fund) are bought with up to 6 decimals. */
 const FRACTION_DECIMALS = 6;
 const FRACTION_STEP = 10 ** FRACTION_DECIMALS;
 /** Manual-source assets (CDB/LCA/LCI) are bought by value, in cents, at price 1. */

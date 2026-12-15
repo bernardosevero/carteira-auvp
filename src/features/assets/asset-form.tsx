@@ -248,7 +248,7 @@ export function AssetForm({
           control={control}
           name="type"
           label="Tipo"
-          description="Ex.: Ação BR, FII, ETF EUA, Cripto"
+          description="Ex.: Ação BR, FII, ETF EUA, Cripto, Fundo"
         />
         <Controller
           name="classId"
@@ -330,8 +330,12 @@ export function AssetForm({
             <TextField
               control={control}
               name="quoteId"
-              label="Id da cotação"
-              description="Ticker na B3/EUA ou id do CoinGecko (ex.: bitcoin)"
+              label={source === "Fund" ? "CNPJ do fundo" : "Id da cotação"}
+              description={
+                source === "Fund"
+                  ? "A cota vem da CVM, com 1 a 3 dias úteis de atraso"
+                  : "Ticker na B3/EUA ou id do CoinGecko (ex.: bitcoin)"
+              }
             />
             <div className="grid grid-cols-2 gap-4">
               <TextField control={control} name="quantity" label="Quantidade" inputMode="decimal" />

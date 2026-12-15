@@ -1,7 +1,22 @@
 import { z } from "zod";
 import { parseDecimal } from "@/lib/format";
 
-export const SOURCE_LABELS = { B3: "B3", US: "EUA", Crypto: "Cripto", Manual: "Manual" } as const;
+export const SOURCE_LABELS = {
+  B3: "B3",
+  US: "EUA",
+  Crypto: "Cripto",
+  Fund: "Fundo",
+  Manual: "Manual",
+} as const;
+
+/** "11222333000181" or "11.222.333/0001-81" → the punctuated form CVM uses; null if it isn't a CNPJ. */
+function formatCnpj(input: string): string | null {
+  // CNPJs issued since July 2026 may have letters, except in the two check digits.
+  const match = /^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})(\d{2})$/.exec(
+    input.replace(/[.\-/\s]/g, "").toUpperCase(),
+  );
+  return match && `${match[1]}.${match[2]}.${match[3]}/${match[4]}-${match[5]}`;
+}
 
 const text = z.string().trim();
 const optionalText = text.transform((s) => (s === "" ? null : s));
@@ -40,7 +55,7 @@ export const assetFormSchema = z
     description: optionalText,
     type: text.min(1, "Informe o tipo"),
     classId: z.string().transform((s) => (s === "" ? null : Number(s))),
-    source: z.enum(["B3", "US", "Crypto", "Manual"]),
+    source: z.enum(["B3", "US", "Crypto", "Fund", "Manual"]),
     quoteId: optionalText,
     currency: z.enum(["BRL", "USD"]),
     quantity: number("Informe a quantidade").pipe(
@@ -78,6 +93,13 @@ export const assetFormSchema = z
           path: ["manualValue"],
           message: "Ativo Manual exige o valor (R$)",
         });
+    } else if (v.source === "Fund") {
+      if (formatCnpj(v.quoteId ?? "") === null)
+        ctx.addIssue({
+          code: "custom",
+          path: ["quoteId"],
+          message: "Informe o CNPJ do fundo (14 caracteres)",
+        });
     } else if (v.quoteId === null) {
       ctx.addIssue({ code: "custom", path: ["quoteId"], message: "Informe o id da cotação" });
     }
@@ -96,7 +118,10 @@ export const assetFormSchema = z
       });
     }
   })
-  .transform((v) => (v.source === "Manual" ? { ...v, quoteId: null } : v));
+  .transform((v) => {
+    if (v.source === "Manual") return { ...v, quoteId: null };
+    return v.source === "Fund" ? { ...v, quoteId: formatCnpj(v.quoteId ?? "") } : v;
+  });
 
 export type AssetFormInput = z.input<typeof assetFormSchema>;
 export type AssetFormValues = z.output<typeof assetFormSchema>;

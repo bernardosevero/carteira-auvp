@@ -3,6 +3,8 @@ import type { QuoteFetcher, QuoteRequest } from "./providers";
 
 /** Quotes younger than this are served from the `quotes` table. */
 export const QUOTE_TTL_MS = 15 * 60 * 1000;
+/** CVM publishes funds once a day, in a file of several MB. */
+export const FUND_QUOTE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export interface QuoteStore {
   read(ids: string[]): Promise<Quote[]>;
@@ -11,7 +13,7 @@ export interface QuoteStore {
 }
 
 export interface GetQuotesOptions {
-  /** Refetch everything, ignoring the 15-minute cache. */
+  /** Refetch everything, ignoring the cache. */
   force?: boolean;
   now?: Date;
 }
@@ -36,7 +38,8 @@ export async function getQuotesWith(
       force ||
       !quote ||
       quote.status !== "ok" ||
-      now.getTime() - quote.updatedAt.getTime() >= QUOTE_TTL_MS
+      now.getTime() - quote.updatedAt.getTime() >=
+        (r.kind === "Fund" ? FUND_QUOTE_TTL_MS : QUOTE_TTL_MS)
     );
   });
 

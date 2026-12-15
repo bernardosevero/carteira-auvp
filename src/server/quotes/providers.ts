@@ -1,9 +1,11 @@
+import { promisify } from "node:util";
+import { inflateRaw } from "node:zlib";
 import { unstable_rethrow } from "next/navigation";
 import { USDBRL_QUOTE_ID, type Currency } from "@/domain/types";
 import { FAKE_PRICES } from "./fake-prices";
 
 /** What to fetch: an asset's quoteId and where it trades ("FX" = the USD/BRL rate). */
-export type QuoteKind = "B3" | "US" | "Crypto" | "FX";
+export type QuoteKind = "B3" | "US" | "Crypto" | "Fund" | "FX";
 export interface QuoteRequest {
   id: string;
   kind: QuoteKind;
@@ -41,19 +43,23 @@ export const BRAPI_CONCURRENCY = 2;
 // Yahoo rejects requests without a browser-like User-Agent.
 const YAHOO_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; carteira-auvp/1.0)" };
 
-async function getJson(
+async function get(
   fetchFn: Fetch,
   provider: string,
   url: string,
   init?: RequestInit,
-): Promise<unknown> {
+): Promise<Response> {
   const res = await fetchFn(url, {
     ...init,
     cache: "no-store",
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) throw new HttpError(provider, res.status);
-  return res.json();
+  return res;
+}
+
+async function getJson(...args: Parameters<typeof get>): Promise<unknown> {
+  return (await get(...args)).json();
 }
 
 function positive(value: unknown, provider: string, id: string): number {
@@ -131,6 +137,72 @@ export async function fetchCoinGecko(fetchFn: Fetch, ids: string[]): Promise<Fet
   return result;
 }
 
+/** Rows of CVM's daily fund report of one month ("202612"). */
+async function fetchCvmMonth(fetchFn: Fetch, month: string): Promise<string[]> {
+  const res = await get(
+    fetchFn,
+    "cvm",
+    `https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_${month}.zip`,
+  );
+  // The zip holds a single deflated CSV: skip its local header (30 bytes + name + extra) and inflate.
+  const zip = Buffer.from(await res.arrayBuffer());
+  const start = 30 + zip.readUInt16LE(26) + zip.readUInt16LE(28);
+  const csv = await promisify(inflateRaw)(zip.subarray(start));
+  return csv.toString("latin1").split(/\r?\n/);
+}
+
+/**
+ * CVM open data: the latest share price (cota) of investment funds, by CNPJ. Funds report 1–3
+ * business days late, so early in a month they may only be in the previous month's file.
+ */
+export async function fetchCvm(
+  fetchFn: Fetch,
+  cnpjs: string[],
+  now = new Date(),
+): Promise<FetchResult> {
+  const result: FetchResult = new Map(
+    cnpjs.map((id) => [id, new Error(`cvm: sem cota para ${id}`)]),
+  );
+  let missing = cnpjs;
+  for (const monthsBack of [0, 1]) {
+    if (missing.length === 0) break;
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsBack, 1))
+      .toISOString()
+      .slice(0, 7)
+      .replace("-", "");
+    let lines: string[];
+    try {
+      lines = await fetchCvmMonth(fetchFn, month);
+    } catch (error) {
+      // Only a month not published yet falls back: an outage must not bring an old cota as current.
+      if (error instanceof HttpError && error.status === 404) continue;
+      throw error;
+    }
+    const columns = lines[0].split(";");
+    const date = columns.indexOf("DT_COMPTC");
+    const price = columns.indexOf("VL_QUOTA");
+    missing = missing.filter((id) => {
+      const rows = lines.filter((l) => l.includes(`;${id};`)).map((l) => l.split(";"));
+      if (rows.length === 0) return true;
+      const lastDay = rows.reduce((max, r) => (r[date] > max ? r[date] : max), "");
+      const last = rows.filter((r) => r[date] === lastDay);
+      try {
+        // shortcut: a fund whose subclasses have their own cotas gets no quote; to support it, let the quoteId carry the subclass.
+        if (last.length > 1) throw new Error(`cvm: ${id} tem mais de uma subclasse`);
+        result.set(id, {
+          price: positive(last[0][price], "cvm", id),
+          currency: "BRL",
+          provider: "cvm",
+        });
+      } catch (error) {
+        result.set(id, error as Error);
+      }
+      return false;
+    });
+  }
+  return result;
+}
+
 /** AwesomeAPI USD-BRL (uses `bid`). */
 export async function fetchUsdBrl(fetchFn: Fetch): Promise<FetchedQuote> {
   const data = (await getJson(
@@ -180,7 +252,7 @@ function limiter(max: number) {
 
 /**
  * Real providers: B3 → brapi (Yahoo `.SA` on error/429), US → Yahoo, Crypto → CoinGecko,
- * FX → AwesomeAPI (Yahoo `USDBRL=X` on error).
+ * Fund → CVM, FX → AwesomeAPI (Yahoo `USDBRL=X` on error).
  */
 export function liveFetcher(
   fetchFn: Fetch = fetch,
@@ -188,11 +260,10 @@ export function liveFetcher(
 ): QuoteFetcher {
   return async (requests) => {
     const result: FetchResult = new Map();
-    const crypto = requests.filter((r) => r.kind === "Crypto").map((r) => r.id);
     const brapiSlot = limiter(BRAPI_CONCURRENCY);
 
     const single = requests
-      .filter((r) => r.kind !== "Crypto")
+      .filter((r) => r.kind !== "Crypto" && r.kind !== "Fund")
       .map(async ({ id, kind }) => {
         let quote: FetchedQuote | Error;
         if (kind === "B3") {
@@ -212,14 +283,26 @@ export function liveFetcher(
         result.set(id, quote);
       });
 
-    const batch = crypto.length
-      ? settle(crypto.join(","), fetchCoinGecko(fetchFn, crypto)).then((r) => {
-          for (const id of crypto)
-            result.set(id, r instanceof Error ? r : (r.get(id) ?? new Error(`coingecko: ${id}`)));
-        })
-      : Promise.resolve();
+    /** One request for every id of a kind. */
+    const batch = async (
+      kind: QuoteKind,
+      fetchAll: (fetchFn: Fetch, ids: string[]) => Promise<FetchResult>,
+    ) => {
+      const ids = requests.filter((r) => r.kind === kind).map((r) => r.id);
+      if (ids.length === 0) return;
+      const quotes = await settle(ids.join(","), fetchAll(fetchFn, ids));
+      for (const id of ids)
+        result.set(
+          id,
+          quotes instanceof Error ? quotes : (quotes.get(id) ?? new Error(`${kind}: ${id}`)),
+        );
+    };
 
-    await Promise.all([...single, batch]);
+    await Promise.all([
+      ...single,
+      batch("Crypto", fetchCoinGecko),
+      batch("Fund", (f, ids) => fetchCvm(f, ids)),
+    ]);
     return result;
   };
 }

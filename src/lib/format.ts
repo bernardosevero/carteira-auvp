@@ -1,9 +1,20 @@
 // pt-BR display formatting shared by the screens.
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+/** Fund shares cost around R$ 1, so their price needs more than cents. */
+const cota = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  maximumFractionDigits: 6,
+});
 
 export function formatBRL(value: number | null | undefined): string {
   return value === null || value === undefined ? "—" : brl.format(value);
+}
+
+/** 1.003609054 → "R$ 1,003609". */
+export function formatCota(value: number): string {
+  return cota.format(value);
 }
 
 /** 0.3 → "30%"; fractions are 0–1. */
